@@ -1,30 +1,43 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 
-import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
+import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import PublicLayout from "@/components/public-layout";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-mono",
-})
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta-sans",
+});
+
+export const metadata: Metadata = {
+  title: "Bechedaw.com — Community Buy & Sell Marketplace",
+  description:
+    "A clean, verified community marketplace for pre-owned goods with moderated listings, secure Stripe & SSLCommerz payments, and an AI shopping assistant.",
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn(plusJakartaSans.variable, "antialiased font-sans")}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem={false}
+        >
+          <PublicLayout>{children}</PublicLayout>
+        </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }
