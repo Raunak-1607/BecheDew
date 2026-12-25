@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
@@ -41,28 +42,13 @@ export default function Navbar() {
           className="flex shrink-0 items-center gap-2.5"
         >
           <span className="flex size-9 items-center justify-center rounded-[10px] bg-[#0D7A6F] text-white shadow-xs">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                d="M7 8V6.5C7 4.01472 9.23858 2 12 2C14.7614 2 17 4.01472 17 6.5V8"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M4.5 9C4.5 8.17157 5.17157 7.5 6 7.5H18C18.8284 7.5 19.5 8.17157 19.5 9L18.7 19.2C18.58 20.78 17.26 22 15.68 22H8.32C6.74 22 5.42 20.78 5.3 19.2L4.5 9Z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-              <circle cx="12" cy="14" r="2.1" fill="#F59E0B" />
-            </svg>
+            <Image
+              src="/images/bechedaw-logo.svg"
+              alt="Bechedaw.com logo"
+              width={20}
+              height={20}
+              priority
+            />
           </span>
           <span className="text-[19px] font-extrabold tracking-tight text-[#0F172A]">
             Bechedaw.com
@@ -78,7 +64,7 @@ export default function Navbar() {
                 key={link.name}
                 href={link.href}
                 className={
-                  isActive || link.highlight
+                  isActive || link
                     ? "text-[14px] font-semibold whitespace-nowrap text-[#0D7A6F] transition-colors hover:text-[#095C54]"
                     : "text-[14px] font-medium whitespace-nowrap text-[#475569] transition-colors hover:text-[#0D7A6F]"
                 }
@@ -164,7 +150,7 @@ export default function Navbar() {
                   href={link.href}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={
-                    isActive || link.highlight
+                    isActive
                       ? "rounded-lg bg-[#E6F5F3] px-3 py-2.5 text-sm font-semibold text-[#0D7A6F]"
                       : "rounded-lg px-3 py-2.5 text-sm font-medium text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0D7A6F]"
                   }
