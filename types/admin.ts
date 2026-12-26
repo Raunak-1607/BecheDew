@@ -60,6 +60,8 @@ export type AdminOverview = {
   totalListings: number;
   activeListings: number;
   pendingListings: number;
+  soldListings: number;
+  totalOrders: number;
   totalRevenue: number;
   paidOrders: number;
   monthly: {

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { Check, Heart, MapPin, MessageCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiData } from "@/hooks/use-api-data";
+import { authClient } from "@/lib/auth-client";
 import { capitalize, formatPrice } from "@/lib/format";
 import type { ListingDetails } from "@/types/listing";
 
@@ -56,6 +57,9 @@ const Gallery = ({ images, title }: { images: string[]; title: string }) => {
 
 const PurchasePanel = ({ listing }: { listing: ListingDetails }) => {
   const [notice, setNotice] = useState("");
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const user = session?.user as { role?: string } | undefined;
   const comingSoon = (feature: string) =>
     setNotice(`${feature} is not available yet.`);
 
@@ -84,13 +88,18 @@ const PurchasePanel = ({ listing }: { listing: ListingDetails }) => {
         {listing.location} • {postedAgo(listing.createdAt)}
       </p>
 
-      <button
-        type="button"
-        onClick={() => comingSoon("Checkout")}
-        className="mt-5 h-11 w-full cursor-pointer rounded-[10px] bg-[#0D7A6F] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#095C54]"
-      >
-        Buy Now — Secure Checkout
-      </button>
+      {/* Admins manage the platform, they do not buy. */}
+      {user?.role !== "admin" && (
+        <button
+          type="button"
+          onClick={() =>
+            router.push(user ? `/checkout/${listing._id}` : "/login")
+          }
+          className="mt-5 h-11 w-full cursor-pointer rounded-[10px] bg-[#0D7A6F] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#095C54]"
+        >
+          Buy Now — Secure Checkout
+        </button>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-3">
         <button

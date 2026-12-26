@@ -70,13 +70,13 @@ export default function AdminDashboardPage() {
       label: "Total Listings",
       value: stats?.totalListings,
       note: stats
-        ? `${stats.activeListings} Active • ${stats.pendingListings} Pending`
+        ? `${stats.activeListings} Active • ${stats.pendingListings} Pending • ${stats.soldListings} Sold`
         : "",
     },
     {
       label: "Total Revenue",
       value: stats ? formatPrice(stats.totalRevenue) : undefined,
-      note: stats ? `${stats.paidOrders} Paid Orders` : "",
+      note: stats ? `${stats.paidOrders} Paid of ${stats.totalOrders} Orders` : "",
     },
   ];
 

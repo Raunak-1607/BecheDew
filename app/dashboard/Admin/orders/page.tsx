@@ -98,6 +98,7 @@ export default function AdminOrdersPage() {
               ["", "All payments"],
               ["unpaid", "Unpaid"],
               ["paid", "Paid"],
+              ["failed", "Failed"],
               ["refunded", "Refunded"],
             ]}
           />
