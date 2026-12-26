@@ -44,7 +44,7 @@ function CategoryForm({
       setError("Description is required, up to 300 characters.");
       return;
     }
-    if (!/^https?:\/\/\S+$/i.test(payload.image)) {
+    if (payload.image && !/^https?:\/\/\S+$/i.test(payload.image)) {
       setError("Enter a valid image URL.");
       return;
     }
@@ -82,7 +82,7 @@ function CategoryForm({
       <input
         name="image"
         aria-label="Image URL"
-        placeholder="Image URL"
+        placeholder="Image URL (optional)"
         defaultValue={category?.image}
         className={inputClass}
       />

@@ -191,6 +191,8 @@ export function ListingForm({ listing }: { listing?: SellerListing }) {
               name="price"
               type="number"
               min={1}
+              // Stops page scrolling from changing the typed price.
+              onWheel={(e) => e.currentTarget.blur()}
               defaultValue={listing?.price}
               placeholder="74000"
               className={`h-11 ${fieldClass}`}
