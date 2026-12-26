@@ -5,12 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
 
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Browse Listings", href: "/listings" },
   { name: "Categories", href: "/categories" },
-  
   { name: "About Us", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
@@ -20,6 +21,8 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const pathname = usePathname();
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -30,6 +33,14 @@ export default function Navbar() {
     } else {
       router.push("/listings");
     }
+  };
+
+  const handleSignOut = async () => {
+    const { error } = await authClient.signOut();
+    if (error) return;
+    setIsMobileMenuOpen(false);
+    router.push("/");
+    router.refresh();
   };
 
   return (
@@ -64,7 +75,7 @@ export default function Navbar() {
                 key={link.name}
                 href={link.href}
                 className={
-                  isActive || link
+                  isActive
                     ? "text-[14px] font-semibold whitespace-nowrap text-[#0D7A6F] transition-colors hover:text-[#095C54]"
                     : "text-[14px] font-medium whitespace-nowrap text-[#475569] transition-colors hover:text-[#0D7A6F]"
                 }
@@ -75,7 +86,7 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Desktop Search + Auth Buttons */}
+        {/* Desktop Search + Auth */}
         <div className="hidden items-center gap-3 lg:flex">
           <form onSubmit={handleSearch} className="relative">
             <Search
@@ -88,39 +99,69 @@ export default function Navbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search pre-owned goods..."
               aria-label="Search pre-owned goods"
-              className="h-10 w-56 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] pr-3 pl-9.5 text-[13.5px] text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none xl:w-64"
+              className="h-10 w-52 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] pr-3 pl-9.5 text-[13.5px] text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none xl:w-60"
             />
           </form>
 
-          <Link
-            href="/login"
-            className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 text-[13.5px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-          >
-            Login
-          </Link>
+          {user ? (
+            <div className="flex items-center gap-3">
+              <div className="flex flex-col items-end leading-tight">
+                <p className="max-w-[140px] truncate text-sm font-semibold text-[#0F172A]">
+                  {user.name}
+                </p>
+                <p className="rounded-full bg-[#E6F5F3] px-2 py-0.5 text-[11px] font-medium text-[#0D7A6F] capitalize">
+                  {user.role || "user"}
+                </p>
+              </div>
 
-          <Link
-            href="/register"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-[#0D7A6F] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#095C54]"
-          >
-            Register
-          </Link>
+              <Button
+                onClick={handleSignOut}
+                variant="outline"
+                className="h-9 cursor-pointer rounded-xl border-red-200 px-3.5 text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
+                Sign out
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/login"
+                className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-4 text-[13.5px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+              >
+                Login
+              </Link>
+
+              <Link
+                href="/register"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#0D7A6F] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#095C54]"
+              >
+                Register
+              </Link>
+            </div>
+          )}
         </div>
 
-        {/* Mobile Hamburger Toggle */}
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          className="inline-flex size-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] transition-colors hover:bg-[#F1F5F9] lg:hidden"
-          aria-label="Toggle navigation menu"
-          aria-expanded={isMobileMenuOpen}
-        >
-          {isMobileMenuOpen ? (
-            <X className="size-5" />
-          ) : (
-            <Menu className="size-5" />
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 lg:hidden">
+          {user && (
+            <span className="rounded-full bg-[#E6F5F3] px-2 py-0.5 text-[11px] font-medium text-[#0D7A6F] capitalize">
+              {user.role || "user"}
+            </span>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="inline-flex size-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] transition-colors hover:bg-[#F1F5F9]"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? (
+              <X className="size-5" />
+            ) : (
+              <Menu className="size-5" />
+            )}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Drawer */}
@@ -161,22 +202,42 @@ export default function Navbar() {
             })}
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-[#E2E8F0] pt-4">
-            <Link
-              href="/login"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#0D7A6F] text-sm font-semibold text-white hover:bg-[#095C54]"
-            >
-              Register
-            </Link>
-          </div>
+          {user ? (
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[#0F172A]">
+                  {user.name}
+                </p>
+                <p className="text-xs font-medium text-[#0D7A6F] capitalize">
+                  {user.role || "user"}
+                </p>
+              </div>
+              <Button
+                onClick={handleSignOut}
+                variant="outline"
+                className="h-9 shrink-0 cursor-pointer rounded-xl border-red-200 px-3.5 text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
+                Sign out
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-[#E2E8F0] pt-4">
+              <Link
+                href="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="inline-flex h-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#0D7A6F] text-sm font-semibold text-white hover:bg-[#095C54]"
+              >
+                Register
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </header>
