@@ -42,6 +42,7 @@ export type Order = {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   createdAt: string;
+  isReviewed?: boolean;
 };
 
 export type SellerOverview = {

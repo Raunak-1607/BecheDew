@@ -1,5 +1,18 @@
 import type { Order } from "@/types/seller";
 
+export type MyReviews = {
+  reviews: {
+    _id: string;
+    orderCode: string;
+    title: string;
+    sellerName: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+  }[];
+  pending: { orderId: string; orderCode: string; title: string }[];
+};
+
 export type BuyerOverview = {
   totalOrders: number;
   totalSpent: number;
