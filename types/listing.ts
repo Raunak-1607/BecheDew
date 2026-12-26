@@ -12,3 +12,21 @@ export type PublicListing = {
   categoryName: string;
   createdAt: string;
 };
+
+export type ListingDetails = PublicListing & {
+  views: number;
+  seller: {
+    name: string;
+    isVerified: boolean;
+    memberSince: number | null;
+    rating: number | null;
+    reviewCount: number;
+    completedSales: number;
+  };
+  reviews: {
+    _id: string;
+    rating: number;
+    comment: string;
+    buyerName: string;
+  }[];
+};

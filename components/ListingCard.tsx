@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MapPin, Star } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import type { PublicListing } from "@/types/listing";
@@ -9,7 +10,7 @@ const conditionLabels: Record<PublicListing["condition"], string> = {
   refurbished: "Refurbished",
 };
 
-export default function ListingCard({ listing }: { listing: PublicListing }) {
+const ListingCard = ({ listing }: { listing: PublicListing }) => {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
       <div className="relative aspect-[16/10] bg-[#E2E8F0]">
@@ -52,7 +53,16 @@ export default function ListingCard({ listing }: { listing: PublicListing }) {
             <span className="truncate">{listing.location}</span>
           </p>
         </div>
+
+        <Link
+          href={`/listings/${listing._id}`}
+          className="mt-3 inline-flex h-10 w-full items-center justify-center rounded-[10px] bg-[#E6F5F3] text-[13.5px] font-semibold text-[#0D7A6F] transition-colors hover:bg-[#0D7A6F] hover:text-white"
+        >
+          View Details
+        </Link>
       </div>
     </article>
   );
-}
+};
+
+export default ListingCard;

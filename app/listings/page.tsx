@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useApiData } from "@/hooks/use-api-data";
 import type { PublicListing } from "@/types/listing";
 
-export default function ListingsPage() {
+const ListingsPage = () => {
   const { data, error, isLoading, reload } =
     useApiData<PublicListing[]>("/listings");
   const listings = data ?? [];
@@ -52,4 +52,6 @@ export default function ListingsPage() {
       </div>
     </section>
   );
-}
+};
+
+export default ListingsPage;
