@@ -2,22 +2,88 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Eye, EyeOff, ShoppingCart, Store } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff, Loader2, ShoppingCart, Store } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 type AccountPurpose = "user" | "seller";
 
 function RegisterForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialRole: AccountPurpose =
     searchParams.get("role") === "seller" ? "seller" : "user";
 
   const [role, setRole] = useState<AccountPurpose>(initialRole);
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Sign-up functionality will be integrated with BetterAuth later.
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    const formData = new FormData(e.currentTarget);
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim().toLowerCase();
+    const password = String(formData.get("password") || "");
+    const profileImage = String(formData.get("profileImage") || "").trim();
+    const phone = String(formData.get("phone") || "").trim();
+    const address = String(formData.get("address") || "").trim();
+
+    if (!name || name.length < 2) {
+      setErrorMessage("Please enter a valid full name (at least 2 characters).");
+      return;
+    }
+
+    if (
+      password.length < 6 ||
+      !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password)
+    ) {
+      setErrorMessage(
+        "Password must be at least 6 characters and include at least 1 uppercase and 1 lowercase letter."
+      );
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const { error } = await authClient.signUp.email({
+        name,
+        email,
+        password,
+        image: profileImage || undefined,
+        profileImage,
+        phone,
+        address,
+        role,
+      });
+
+      if (error) {
+        setErrorMessage(
+          error.message || "Could not create account. Please try again."
+        );
+        return;
+      }
+
+      setSuccessMessage(
+        role === "seller"
+          ? "Account created! Your seller status is pending admin approval."
+          : "Account created successfully! Redirecting..."
+      );
+
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+      setErrorMessage(message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -31,6 +97,18 @@ function RegisterForm() {
       <h1 className="mt-4 text-[28px] font-extrabold tracking-tight text-[#0F172A] sm:text-[32px]">
         Join Bechedaw.com
       </h1>
+
+      {errorMessage && (
+        <div className="mt-5 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]">
+          {errorMessage}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="mt-5 rounded-xl border border-[#BBF7D0] bg-[#DCFCE7] px-4 py-3 text-[13.5px] font-medium text-[#15803D]">
+          {successMessage}
+        </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -103,18 +181,54 @@ function RegisterForm() {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="phone"
+              className="mb-1.5 block text-[13.5px] font-semibold text-[#0F172A]"
+            >
+              Phone Number
+            </label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="+880 17XX-XXXXXX"
+              className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="address"
+              className="mb-1.5 block text-[13.5px] font-semibold text-[#0F172A]"
+            >
+              Address
+            </label>
+            <input
+              id="address"
+              name="address"
+              type="text"
+              autoComplete="street-address"
+              placeholder="Dhanmondi, Dhaka"
+              className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
+            />
+          </div>
+        </div>
+
         <div>
           <label
             htmlFor="profileImage"
             className="mb-1.5 block text-[13.5px] font-semibold text-[#0F172A]"
           >
-            Profile Image URL / Upload
+            Profile Image URL
           </label>
           <input
             id="profileImage"
             name="profileImage"
             type="url"
-            placeholder="https://... or upload avatar"
+            placeholder="https://... (optional)"
             className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
           />
         </div>
@@ -180,9 +294,11 @@ function RegisterForm() {
 
         <button
           type="submit"
-          className="mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#0D7A6F] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#095C54]"
+          disabled={isLoading}
+          className="mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0D7A6F] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#095C54] disabled:cursor-not-allowed disabled:opacity-70"
         >
-          Create Account
+          {isLoading && <Loader2 className="size-4 animate-spin" />}
+          <span>{isLoading ? "Creating Account..." : "Create Account"}</span>
         </button>
       </form>
 

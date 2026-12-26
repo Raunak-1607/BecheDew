@@ -3,14 +3,47 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 const LoginPage = () => {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Sign-in functionality will be integrated with BetterAuth later.
+    setErrorMessage("");
+
+    const formData = new FormData(e.currentTarget);
+    const email = String(formData.get("email") || "").trim().toLowerCase();
+    const password = String(formData.get("password") || "");
+
+    setIsLoading(true);
+    try {
+      const { error } = await authClient.signIn.email({
+        email,
+        password,
+      });
+
+      if (error) {
+        setErrorMessage(
+          error.message || "Invalid email or password. Please try again."
+        );
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Something went wrong.";
+      setErrorMessage(message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -28,6 +61,12 @@ const LoginPage = () => {
         <p className="mt-2 text-[14.5px] text-[#64748B]">
           Sign in to browse, buy, or manage your verified listings.
         </p>
+
+        {errorMessage && (
+          <div className="mt-5 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]">
+            {errorMessage}
+          </div>
+        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="mt-7 space-y-5">
@@ -83,9 +122,11 @@ const LoginPage = () => {
 
           <button
             type="submit"
-            className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-[10px] bg-[#0D7A6F] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#095C54]"
+            disabled={isLoading}
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0D7A6F] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#095C54] disabled:cursor-not-allowed disabled:opacity-70"
           >
-            Sign In
+            {isLoading && <Loader2 className="size-4 animate-spin" />}
+            <span>{isLoading ? "Signing In..." : "Sign In"}</span>
           </button>
         </form>
 
