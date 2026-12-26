@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { apiRequest, getErrorMessage } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import type { ActionResult } from "@/types/api";
 
 export type AdminAction = {
   title: string;
   description: string;
   confirmLabel: string;
   destructive?: boolean;
-  path: string;
-  method: "PATCH" | "DELETE";
-  body?: unknown;
+  send: () => Promise<ActionResult>;
 };
 
 // Holds the action waiting for confirmation, then sends it.
-export function useAdminAction(onDone: () => void) {
+export const useAdminAction = () => {
+  const router = useRouter();
   const [action, setAction] = useState<AdminAction | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -25,18 +25,11 @@ export function useAdminAction(onDone: () => void) {
   const run = async () => {
     if (!action) return;
     setIsBusy(true);
-    try {
-      await apiRequest(action.path, {
-        method: action.method,
-        body: action.body ? JSON.stringify(action.body) : undefined,
-      });
-      onDone();
-    } catch (err) {
-      setActionError(getErrorMessage(err));
-    } finally {
-      setIsBusy(false);
-      setAction(null);
-    }
+    const res = await action.send();
+    if (res.ok) router.refresh();
+    else setActionError(res.message || "The action failed.");
+    setIsBusy(false);
+    setAction(null);
   };
 
   return {
@@ -53,4 +46,4 @@ export function useAdminAction(onDone: () => void) {
       onClose: () => setAction(null),
     },
   };
-}
+};

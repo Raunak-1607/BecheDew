@@ -1,57 +1,25 @@
-"use client";
-
-import { Suspense, useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { ResultCard } from "@/components/orders/result-card";
-import { apiRequest, getErrorMessage } from "@/lib/api";
+import { getTokenByServer } from "@/lib/GetTokenServer";
+import { checkoutVerify } from "@/lib/actions/payments";
 import { formatPrice } from "@/lib/format";
+import CheckAgain from "./components/CheckAgain";
 
-type Result = {
-  orderCode: string;
-  title: string;
-  amount: number;
-  paymentStatus: "unpaid" | "paid" | "failed" | "refunded";
-};
-
-const SuccessContent = () => {
-  const sessionId = useSearchParams().get("session_id") ?? "";
-  const [result, setResult] = useState<Result | null>(null);
-  const [error, setError] = useState("");
-
-  // The server asks Stripe whether this session was really paid.
-  const verify = useCallback(
-    () =>
-      apiRequest<Result>("/payments/verify", {
-        method: "POST",
-        body: JSON.stringify({ sessionId }),
-      })
-        .then((data) => {
-          setError("");
-          setResult(data);
-        })
-        .catch((err) => setError(getErrorMessage(err))),
-    [sessionId]
-  );
-
-  useEffect(() => {
-    verify();
-  }, [verify]);
+const CheckoutSuccessPage = async ({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string>>;
+}) => {
+  const { session_id: sessionId = "" } = await searchParams;
+  const token = await getTokenByServer();
+  // The API asks Stripe whether this session was really paid.
+  const res = await checkoutVerify(sessionId, token);
+  const result = res.ok ? res.data : undefined;
 
   if (!result) {
     return (
-      <ResultCard title={error ? "Could not confirm yet" : "Checking payment…"}>
-        {error && (
-          <>
-            <p>{error}</p>
-            <button
-              type="button"
-              onClick={verify}
-              className="mt-3 cursor-pointer font-semibold text-[#0D7A6F] hover:underline"
-            >
-              Check again
-            </button>
-          </>
-        )}
+      <ResultCard title="Could not confirm yet">
+        <p>{res.message || "Please try again."}</p>
+        <CheckAgain />
       </ResultCard>
     );
   }
@@ -77,11 +45,5 @@ const SuccessContent = () => {
     </ResultCard>
   );
 };
-
-const CheckoutSuccessPage = () => (
-  <Suspense fallback={null}>
-    <SuccessContent />
-  </Suspense>
-);
 
 export default CheckoutSuccessPage;

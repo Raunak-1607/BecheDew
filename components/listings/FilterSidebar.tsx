@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useApiData } from "@/hooks/use-api-data";
 
 type FilterCategory = { _id: string; name: string; slug: string };
 
@@ -41,12 +40,17 @@ const inputClass =
 
 type FilterSidebarProps = {
   initial: Filters;
+  categories: FilterCategory[] | null;
   onApply: (filters: Filters) => void;
   onClear: () => void;
 };
 
-const FilterSidebar = ({ initial, onApply, onClear }: FilterSidebarProps) => {
-  const categories = useApiData<FilterCategory[]>("/categories");
+const FilterSidebar = ({
+  initial,
+  categories,
+  onApply,
+  onClear,
+}: FilterSidebarProps) => {
   const [selected, setSelected] = useState(
     initial.category.split(",").filter(Boolean)
   );
@@ -80,7 +84,7 @@ const FilterSidebar = ({ initial, onApply, onClear }: FilterSidebarProps) => {
 
       <fieldset>
         <legend className={headingClass}>Category</legend>
-        {(categories.data ?? []).map((category) => (
+        {(categories ?? []).map((category) => (
           <label key={category._id} className={optionClass}>
             <input
               type="checkbox"
@@ -91,7 +95,7 @@ const FilterSidebar = ({ initial, onApply, onClear }: FilterSidebarProps) => {
             {category.name}
           </label>
         ))}
-        {categories.error && (
+        {!categories && (
           <p className="text-[12.5px] text-[#B91C1C]">
             Categories could not be loaded.
           </p>

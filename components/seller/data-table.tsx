@@ -1,3 +1,6 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -10,14 +13,14 @@ export type Column<T> = {
 type DataTableProps<T extends { _id: string }> = {
   columns: Column<T>[];
   rows: T[];
-  isLoading: boolean;
+  isLoading?: boolean;
   error: string | null;
   emptyMessage: string;
-  onRetry: () => void;
+  onRetry?: () => void;
   compact?: boolean;
 };
 
-export function DataTable<T extends { _id: string }>({
+export const DataTable = <T extends { _id: string }>({
   columns,
   rows,
   isLoading,
@@ -25,7 +28,10 @@ export function DataTable<T extends { _id: string }>({
   emptyMessage,
   onRetry,
   compact,
-}: DataTableProps<T>) {
+}: DataTableProps<T>) => {
+  const router = useRouter();
+  const retry = onRetry ?? (() => router.refresh());
+
   return (
     <div className="mt-4 overflow-x-auto">
       <table
@@ -62,7 +68,7 @@ export function DataTable<T extends { _id: string }>({
                 {error && (
                   <button
                     type="button"
-                    onClick={onRetry}
+                    onClick={retry}
                     className="mt-2 cursor-pointer text-[13px] font-semibold text-[#0D7A6F] hover:underline"
                   >
                     Try again
@@ -88,4 +94,4 @@ export function DataTable<T extends { _id: string }>({
       </table>
     </div>
   );
-}
+};

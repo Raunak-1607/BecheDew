@@ -1,20 +1,11 @@
-"use client";
-
 import Link from "next/link";
 import { Smartphone } from "lucide-react";
-import { useApiData } from "@/hooks/use-api-data";
-import { Skeleton } from "@/components/ui/skeleton";
+import { connection } from "next/server";
+import { getCategories } from "@/lib/actions/categories";
 
-type HomeCategory = {
-  _id: string;
-  name: string;
-  slug: string;
-  listingCount: number;
-};
-
-const CategorySection = () => {
-  const { data, error, isLoading, reload } =
-    useApiData<HomeCategory[]>("/categories");
+const CategorySection = async () => {
+  await connection();
+  const data = await getCategories();
 
   return (
     <section className="w-full px-4 py-12 sm:px-6 lg:px-8">
@@ -23,24 +14,13 @@ const CategorySection = () => {
           Browse by Category
         </h2>
 
-        {error ? (
+        {!data ? (
           <p className="mt-4 text-[14px] text-[#64748B]">
-            Categories could not be loaded.{" "}
-            <button
-              type="button"
-              onClick={reload}
-              className="cursor-pointer font-semibold text-[#0D7A6F] hover:underline"
-            >
-              Try again
-            </button>
+            Categories could not be loaded. Please refresh the page.
           </p>
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {isLoading
-              ? [1, 2, 3, 4, 5, 6].map((item) => (
-                  <Skeleton key={item} className="h-[158px] rounded-2xl" />
-                ))
-              : (data ?? []).map((category) => (
+            {data.map((category) => (
                   <Link
                     key={category._id}
                     href={`/listings?category=${category.slug}`}

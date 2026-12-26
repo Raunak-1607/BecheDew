@@ -3,65 +3,52 @@
 import React, { useState } from "react";
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
-import { useApiData } from "@/hooks/use-api-data";
-import { apiRequest, getErrorMessage } from "@/lib/api";
 import { capitalize, formatPrice } from "@/lib/format";
 import type { Order } from "@/types/seller";
+import { LOAD_ERROR } from "@/lib/messages";
+import { useRouter } from "next/navigation";
+import { cancelOrder } from "@/lib/actions/orders";
+import { startCheckout } from "@/lib/actions/payments";
+import { createReview } from "@/lib/actions/reviews";
+import type { ActionResult } from "@/types/api";
 
 const linkButton =
   "cursor-pointer text-[13px] font-semibold whitespace-nowrap text-[#0D7A6F] hover:underline";
 
-export const PurchasesTable = () => {
-  const { data, error, isLoading, reload } =
-    useApiData<Order[]>("/orders/my-orders");
-  const [deliverTarget, setDeliverTarget] = useState<Order | null>(null);
+export const PurchasesTable = ({ orders }: { orders: Order[] | null }) => {
+  const router = useRouter();
   const [reviewTarget, setReviewTarget] = useState<Order | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [notice, setNotice] = useState({ error: "", success: "" });
 
-  const run = async (action: () => Promise<unknown>, success: string) => {
+  const run = async (
+    action: () => Promise<ActionResult>,
+    success: string
+  ) => {
     setIsBusy(true);
     setNotice({ error: "", success: "" });
-    try {
-      await action();
-      setNotice({ error: "", success });
-      reload();
-      return true;
-    } catch (err) {
-      setNotice({ error: getErrorMessage(err), success: "" });
+    const res = await action();
+    setIsBusy(false);
+    if (!res.ok) {
+      setNotice({ error: res.message || "Something went wrong.", success: "" });
       return false;
-    } finally {
-      setIsBusy(false);
     }
-  };
-
-  const handleDelivered = async () => {
-    if (!deliverTarget) return;
-    await run(
-      () =>
-        apiRequest(`/orders/${deliverTarget._id}/deliver`, { method: "PATCH" }),
-      "Order marked as delivered."
-    );
-    setDeliverTarget(null);
+    setNotice({ error: "", success });
+    router.refresh();
+    return true;
   };
 
   const handlePay = (order: Order) =>
     run(async () => {
-      const { url } = await apiRequest<{ url: string }>("/payments/initiate", {
-        method: "POST",
-        body: JSON.stringify({ orderId: order._id }),
-      });
-      window.location.assign(url);
+      const res = await startCheckout(order._id);
+      if (res.ok && res.data) window.location.assign(res.data.url);
+      return res;
     }, "Opening the payment page…");
 
   const handleCancel = async () => {
     if (!cancelTarget) return;
-    await run(
-      () =>
-        apiRequest(`/orders/${cancelTarget._id}/cancel`, { method: "PATCH" }),
-      "Order cancelled."
-    );
+    await run(() => cancelOrder(cancelTarget._id), "Order cancelled.");
     setCancelTarget(null);
   };
 
@@ -71,13 +58,10 @@ export const PurchasesTable = () => {
     const formData = new FormData(e.currentTarget);
     const saved = await run(
       () =>
-        apiRequest("/reviews", {
-          method: "POST",
-          body: JSON.stringify({
-            orderId: reviewTarget._id,
-            rating: Number(formData.get("rating")),
-            comment: String(formData.get("comment") || "").trim(),
-          }),
+        createReview({
+          orderId: reviewTarget._id,
+          rating: Number(formData.get("rating")),
+          comment: String(formData.get("comment") || "").trim(),
         }),
       "Review submitted."
     );
@@ -116,16 +100,8 @@ export const PurchasesTable = () => {
             </div>
           );
         }
-        if (order.status === "shipped") {
-          return (
-            <button
-              type="button"
-              onClick={() => setDeliverTarget(order)}
-              className={linkButton}
-            >
-              Mark Delivered
-            </button>
-          );
+        if (order.status === "delivered" && order.isReviewed) {
+          return <span className="text-[#15803D]">Reviewed</span>;
         }
         if (order.status === "delivered") {
           return (
@@ -166,10 +142,8 @@ export const PurchasesTable = () => {
 
         <DataTable
           columns={columns}
-          rows={data ?? []}
-          isLoading={isLoading}
-          error={error}
-          onRetry={reload}
+          rows={orders ?? []}
+          error={orders ? null : LOAD_ERROR}
           emptyMessage="You have not bought anything yet."
         />
       </div>
@@ -235,16 +209,6 @@ export const PurchasesTable = () => {
         isBusy={isBusy}
         onConfirm={handleCancel}
         onClose={() => setCancelTarget(null)}
-      />
-
-      <ConfirmDialog
-        open={deliverTarget !== null}
-        title="Mark as delivered?"
-        description="Confirm only after you have received the item."
-        confirmLabel="Confirm"
-        isBusy={isBusy}
-        onConfirm={handleDelivered}
-        onClose={() => setDeliverTarget(null)}
       />
     </div>
   );

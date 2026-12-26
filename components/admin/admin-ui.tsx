@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export function Panel({
+export const Panel = ({
   title,
   error,
   toolbar,
@@ -10,7 +10,7 @@ export function Panel({
   error?: string;
   toolbar?: ReactNode;
   children: ReactNode;
-}) {
+}) => {
   return (
     <section className="min-w-0 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -28,12 +28,12 @@ export function Panel({
       {children}
     </section>
   );
-}
+};
 
 const controlClass =
   "h-9 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[13px] text-[#0F172A] focus:border-[#0D7A6F] focus:outline-none";
 
-export function SearchInput({
+export const SearchInput = ({
   value,
   onChange,
   placeholder,
@@ -41,7 +41,7 @@ export function SearchInput({
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
-}) {
+}) => {
   return (
     <input
       type="search"
@@ -52,9 +52,9 @@ export function SearchInput({
       className={`w-56 ${controlClass}`}
     />
   );
-}
+};
 
-export function FilterSelect({
+export const FilterSelect = ({
   label,
   value,
   onChange,
@@ -64,7 +64,7 @@ export function FilterSelect({
   value: string;
   onChange: (value: string) => void;
   options: [string, string][];
-}) {
+}) => {
   return (
     <select
       aria-label={label}
@@ -79,9 +79,9 @@ export function FilterSelect({
       ))}
     </select>
   );
-}
+};
 
-export function ActionButton({
+export const ActionButton = ({
   children,
   onClick,
   danger,
@@ -89,7 +89,7 @@ export function ActionButton({
   children: ReactNode;
   onClick: () => void;
   danger?: boolean;
-}) {
+}) => {
   return (
     <button
       type="button"
@@ -101,7 +101,7 @@ export function ActionButton({
       {children}
     </button>
   );
-}
+};
 
 export const queryPath = (path: string, params: Record<string, string>) => {
   const query = new URLSearchParams(

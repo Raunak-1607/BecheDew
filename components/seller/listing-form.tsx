@@ -3,9 +3,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Info, Loader2 } from "lucide-react";
-import { apiRequest, getErrorMessage } from "@/lib/api";
-import { useApiData } from "@/hooks/use-api-data";
 import type { ListingCondition, SellerListing } from "@/types/seller";
+import { createListing, updateListing } from "@/lib/actions/listings";
 
 type Category = { _id: string; name: string };
 
@@ -22,9 +21,14 @@ const labelClass = "mb-1.5 block text-[13.5px] font-semibold text-[#0F172A]";
 
 const isWebUrl = (value: string) => /^https?:\/\/\S+$/i.test(value);
 
-export function ListingForm({ listing }: { listing?: SellerListing }) {
+export const ListingForm = ({
+  listing,
+  categories,
+}: {
+  listing?: SellerListing;
+  categories: Category[] | null;
+}) => {
   const router = useRouter();
-  const categories = useApiData<Category[]>("/categories");
   const [categoryId, setCategoryId] = useState(listing?.categoryId ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -67,22 +71,23 @@ export function ListingForm({ listing }: { listing?: SellerListing }) {
     }
 
     setIsSaving(true);
-    try {
-      await apiRequest(listing ? `/listings/${listing._id}` : "/listings", {
-        method: listing ? "PATCH" : "POST",
-        body: JSON.stringify({
-          title,
-          description,
-          categoryId,
-          condition: text("condition"),
-          price,
-          location,
-          images,
-        }),
-      });
+    const input = {
+      title,
+      description,
+      categoryId,
+      condition: text("condition"),
+      price,
+      location,
+      images,
+    };
+    const res = listing
+      ? await updateListing(listing._id, input)
+      : await createListing(input);
+    if (res.ok) {
       router.push("/dashboard/Seller/listings");
-    } catch (err) {
-      setErrorMessage(getErrorMessage(err));
+      router.refresh();
+    } else {
+      setErrorMessage(res.message || "Could not save the listing.");
       setIsSaving(false);
     }
   };
@@ -149,17 +154,17 @@ export function ListingForm({ listing }: { listing?: SellerListing }) {
               className={`h-11 ${fieldClass}`}
             >
               <option value="">
-                {categories.isLoading ? "Loading..." : "Select a category"}
+                {false ? "Loading..." : "Select a category"}
               </option>
-              {(categories.data ?? []).map((category) => (
+              {(categories ?? []).map((category) => (
                 <option key={category._id} value={category._id}>
                   {category.name}
                 </option>
               ))}
             </select>
-            {categories.error && (
+            {!categories && (
               <p className="mt-1.5 text-[12.5px] text-[#B91C1C]">
-                Categories could not be loaded. {categories.error}
+                Categories could not be loaded. {!categories}
               </p>
             )}
           </div>
@@ -238,4 +243,4 @@ export function ListingForm({ listing }: { listing?: SellerListing }) {
       </form>
     </div>
   );
-}
+};

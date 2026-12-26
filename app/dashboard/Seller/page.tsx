@@ -1,16 +1,13 @@
-"use client";
-
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { SalesTable } from "@/components/seller/sales-table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useApiData } from "@/hooks/use-api-data";
 import { formatPrice } from "@/lib/format";
-import type { SellerOverview } from "@/types/seller";
+import { getTokenByServer } from "@/lib/GetTokenServer";
+import { getSellerOverview } from "@/lib/actions/analytics";
 
-export default function SellerDashboardPage() {
-  const { data, error, isLoading, reload } =
-    useApiData<SellerOverview>("/analytics/seller");
+const SellerDashboardPage = async () => {
+  const token = await getTokenByServer();
+  const data = await getSellerOverview(token);
 
   const kpiCards = [
     {
@@ -54,15 +51,11 @@ export default function SellerDashboardPage() {
             <p className="text-[13px] font-medium text-[#64748B]">
               {kpi.label}
             </p>
-            {isLoading ? (
-              <Skeleton className="mt-3 h-9 w-24" />
-            ) : (
-              <p
-                className={`mt-2 text-[28px] font-extrabold tracking-tight ${kpi.valueClass}`}
-              >
-                {kpi.value}
-              </p>
-            )}
+            <p
+              className={`mt-2 text-[28px] font-extrabold tracking-tight ${kpi.valueClass}`}
+            >
+              {kpi.value}
+            </p>
             <p className="mt-1.5 text-[12.5px] text-[#94A3B8]">{kpi.hint}</p>
           </div>
         ))}
@@ -80,12 +73,7 @@ export default function SellerDashboardPage() {
             View all sales →
           </Link>
         </div>
-        <SalesTable
-          orders={data?.recentOrders ?? []}
-          isLoading={isLoading}
-          error={error}
-          reload={reload}
-        />
+        <SalesTable orders={data ? data.recentOrders : null} />
       </div>
 
       <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:flex-row sm:items-center">
@@ -107,4 +95,6 @@ export default function SellerDashboardPage() {
       </div>
     </div>
   );
-}
+};
+
+export default SellerDashboardPage;

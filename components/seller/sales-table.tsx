@@ -4,25 +4,16 @@ import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
-import { apiRequest, getErrorMessage } from "@/lib/api";
 import { capitalize, formatPrice } from "@/lib/format";
 import type { Order } from "@/types/seller";
-
-type SalesTableProps = {
-  orders: Order[];
-  isLoading: boolean;
-  error: string | null;
-  reload: () => void;
-};
+import { LOAD_ERROR } from "@/lib/messages";
+import { useRouter } from "next/navigation";
+import { deliverOrder, shipOrder } from "@/lib/actions/orders";
 
 type PendingAction = { order: Order; type: "ship" | "deliver" };
 
-export function SalesTable({
-  orders,
-  isLoading,
-  error,
-  reload,
-}: SalesTableProps) {
+export const SalesTable = ({ orders }: { orders: Order[] | null }) => {
+  const router = useRouter();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -31,17 +22,12 @@ export function SalesTable({
     if (!pending) return;
     setIsBusy(true);
     setActionError("");
-    try {
-      await apiRequest(`/orders/${pending.order._id}/${pending.type}`, {
-        method: "PATCH",
-      });
-      reload();
-    } catch (err) {
-      setActionError(getErrorMessage(err));
-    } finally {
-      setIsBusy(false);
-      setPending(null);
-    }
+    const send = pending.type === "ship" ? shipOrder : deliverOrder;
+    const res = await send(pending.order._id);
+    if (res.ok) router.refresh();
+    else setActionError(res.message || "Could not update the order.");
+    setIsBusy(false);
+    setPending(null);
   };
 
   const actionButton = (order: Order, type: PendingAction["type"]) => (
@@ -95,10 +81,8 @@ export function SalesTable({
 
       <DataTable
         columns={columns}
-        rows={orders}
-        isLoading={isLoading}
-        error={error}
-        onRetry={reload}
+        rows={orders ?? []}
+        error={orders ? null : LOAD_ERROR}
         emptyMessage="No sales yet. Orders for your listings will appear here."
       />
 
@@ -115,4 +99,4 @@ export function SalesTable({
       />
     </>
   );
-}
+};
