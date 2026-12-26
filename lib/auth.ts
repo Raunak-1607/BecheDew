@@ -1,7 +1,8 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
 const globalForMongo = globalThis as typeof globalThis & {
@@ -125,7 +126,33 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    session: {
+      create: {
+        // Banned accounts cannot sign in.
+        before: async (session) => {
+          await ensureMongoConnected();
+          const user = await db
+            .collection("users")
+            .findOne({ _id: new ObjectId(session.userId) });
+          if (user?.isBanned) {
+            throw new APIError("FORBIDDEN", {
+              message: "This account is banned.",
+            });
+          }
+        },
+      },
+    },
     user: {
+      update: {
+        // Role is chosen at sign-up only, so nobody can make themselves admin.
+        before: async (user) => {
+          if (user.role !== undefined) {
+            throw new APIError("FORBIDDEN", {
+              message: "Role cannot be changed.",
+            });
+          }
+        },
+      },
       create: {
         before: async (user) => {
           const safeRole = user.role === "seller" ? "seller" : "user";

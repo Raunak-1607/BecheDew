@@ -18,12 +18,15 @@ const labelClass = "mb-1.5 block text-[13.5px] font-semibold text-[#0F172A]";
 
 function ApplicationForm({ accountStatus }: { accountStatus?: string | null }) {
   const application = useApiData<SellerApplication | null>(
-    "/seller-applications/me"
+    "/users/me/seller-application"
   );
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const status = application.data?.status ?? accountStatus;
+  // A new seller is "pending" before applying, so only trust a sent application.
+  const status =
+    application.data?.status ??
+    (accountStatus === "rejected" ? accountStatus : undefined);
   const hasPendingApplication = application.data?.status === "pending";
   const submittedOn = application.data?.createdAt
     ? new Date(application.data.createdAt).toLocaleDateString("en-US", {
@@ -61,8 +64,8 @@ function ApplicationForm({ accountStatus }: { accountStatus?: string | null }) {
 
     setIsSaving(true);
     try {
-      await apiRequest("/seller-applications", {
-        method: "POST",
+      await apiRequest("/users/me/seller-application", {
+        method: "PATCH",
         body: JSON.stringify({
           businessName,
           businessDescription,

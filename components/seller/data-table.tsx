@@ -14,6 +14,7 @@ type DataTableProps<T extends { _id: string }> = {
   error: string | null;
   emptyMessage: string;
   onRetry: () => void;
+  compact?: boolean;
 };
 
 export function DataTable<T extends { _id: string }>({
@@ -23,10 +24,13 @@ export function DataTable<T extends { _id: string }>({
   error,
   emptyMessage,
   onRetry,
+  compact,
 }: DataTableProps<T>) {
   return (
     <div className="mt-4 overflow-x-auto">
-      <table className="w-full min-w-[680px] border-collapse text-left text-[13.5px]">
+      <table
+        className={`w-full border-collapse text-left text-[13.5px] ${compact ? "" : "min-w-[680px]"}`}
+      >
         <thead>
           <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[12px] font-semibold text-[#475569]">
             {columns.map((column) => (
