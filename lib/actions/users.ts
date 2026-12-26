@@ -1,0 +1,158 @@
+import { getTokenByClient } from "@/lib/GetTokenClient";
+import type { ActionResult } from "@/types/api";
+import type { AdminSeller, AdminUser } from "@/types/admin";
+
+export type SellerApplication = {
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+};
+
+const getBaseUrl = () => {
+  return (
+    process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api/v1"
+  );
+};
+
+export const getAdminUsers = async (
+  query: string, token: string | null
+): Promise<AdminUser[] | null> => {
+  try {
+    const res = await fetch(`${getBaseUrl()}/admin/users?${query}`, {
+      cache: "no-store",
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) return null;
+    const result = await res.json();
+    return result.data;
+  } catch {
+    return null;
+  }
+};
+
+export const getAdminSellers = async (
+  query: string, token: string | null
+): Promise<AdminSeller[] | null> => {
+  try {
+    const res = await fetch(`${getBaseUrl()}/admin/sellers?${query}`, {
+      cache: "no-store",
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) return null;
+    const result = await res.json();
+    return result.data;
+  } catch {
+    return null;
+  }
+};
+
+export const getSellerApplication = async (
+  token: string | null
+): Promise<SellerApplication | null> => {
+  try {
+    const res = await fetch(`${getBaseUrl()}/users/me/seller-application`, {
+      cache: "no-store",
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) return null;
+    const result = await res.json();
+    return result.data;
+  } catch {
+    return null;
+  }
+};
+
+export const saveSellerApplication = async (
+  application: { businessName: string; businessDescription: string; nidOrDocument: string }
+): Promise<ActionResult<unknown>> => {
+  const token = await getTokenByClient();
+  try {
+    const res = await fetch(`${getBaseUrl()}/users/me/seller-application`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(application),
+    });
+    const result = await res.json().catch(() => ({}));
+    return { ...result, ok: res.ok };
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
+};
+
+export const banUser = async (
+  id: string, isBanned: boolean
+): Promise<ActionResult<unknown>> => {
+  const token = await getTokenByClient();
+  try {
+    const res = await fetch(`${getBaseUrl()}/admin/users/${id}/ban`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ isBanned }),
+    });
+    const result = await res.json().catch(() => ({}));
+    return { ...result, ok: res.ok };
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
+};
+
+export const promoteUser = async (
+  id: string
+): Promise<ActionResult<unknown>> => {
+  const token = await getTokenByClient();
+  try {
+    const res = await fetch(`${getBaseUrl()}/admin/users/${id}/promote`, {
+      method: "PATCH",
+      headers: {
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    const result = await res.json().catch(() => ({}));
+    return { ...result, ok: res.ok };
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
+};
+
+export const reviewSeller = async (
+  id: string, decision: "approve" | "reject"
+): Promise<ActionResult<unknown>> => {
+  const token = await getTokenByClient();
+  try {
+    const res = await fetch(`${getBaseUrl()}/admin/sellers/${id}/review`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ decision }),
+    });
+    const result = await res.json().catch(() => ({}));
+    return { ...result, ok: res.ok };
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
+};
+
+export const suspendSeller = async (
+  id: string
+): Promise<ActionResult<unknown>> => {
+  const token = await getTokenByClient();
+  try {
+    const res = await fetch(`${getBaseUrl()}/admin/sellers/${id}/suspend`, {
+      method: "PATCH",
+      headers: {
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    const result = await res.json().catch(() => ({}));
+    return { ...result, ok: res.ok };
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
+};
