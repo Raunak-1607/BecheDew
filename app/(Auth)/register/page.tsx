@@ -75,6 +75,12 @@ function RegisterForm() {
           : "Account created successfully! Redirecting..."
       );
 
+      if (role === "seller") {
+        // Full load, so the new session is ready on the next page.
+        window.location.assign("/become-seller");
+        return;
+      }
+
       router.push("/");
       router.refresh();
     } catch (err) {
