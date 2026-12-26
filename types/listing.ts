@@ -30,3 +30,11 @@ export type ListingDetails = PublicListing & {
     buyerName: string;
   }[];
 };
+
+export type ListingPage = {
+  items: PublicListing[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};

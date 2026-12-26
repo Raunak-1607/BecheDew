@@ -1,12 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { Smartphone } from "lucide-react";
 import { useApiData } from "@/hooks/use-api-data";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type HomeCategory = { _id: string; name: string; listingCount: number };
+type HomeCategory = {
+  _id: string;
+  name: string;
+  slug: string;
+  listingCount: number;
+};
 
-export default function CategorySection() {
+const CategorySection = () => {
   const { data, error, isLoading, reload } =
     useApiData<HomeCategory[]>("/categories");
 
@@ -35,9 +41,10 @@ export default function CategorySection() {
                   <Skeleton key={item} className="h-[158px] rounded-2xl" />
                 ))
               : (data ?? []).map((category) => (
-                  <div
+                  <Link
                     key={category._id}
-                    className="flex flex-col items-center rounded-2xl border border-[#E2E8F0] bg-white px-3 py-5 text-center"
+                    href={`/listings?category=${category.slug}`}
+                    className="flex flex-col items-center rounded-2xl border border-[#E2E8F0] bg-white px-3 py-5 text-center transition-colors hover:border-[#0D7A6F]"
                   >
                     <span className="flex size-[52px] items-center justify-center rounded-full bg-[#E6F5F3] text-[#0D7A6F]">
                       <Smartphone className="size-6" aria-hidden="true" />
@@ -49,11 +56,13 @@ export default function CategorySection() {
                       {category.listingCount.toLocaleString("en-US")}{" "}
                       {category.listingCount === 1 ? "listing" : "listings"}
                     </p>
-                  </div>
+                  </Link>
                 ))}
           </div>
         )}
       </div>
     </section>
   );
-}
+};
+
+export default CategorySection;
