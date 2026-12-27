@@ -18,6 +18,7 @@ const sellerPageTitles: Record<string, string> = {
   "/dashboard/Seller/listings/create": "Create Listing",
   "/dashboard/Seller/sales": "My Sales",
   "/dashboard/Seller/purchases": "My Purchases",
+  "/dashboard/Seller/wishlist": "Wishlist",
   "/dashboard/Seller/profile": "Business Profile",
 };
 

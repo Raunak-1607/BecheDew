@@ -122,6 +122,8 @@ export const auth = betterAuth({
         required: false,
         defaultValue: [],
         input: false,
+        // Read from the API, so a long list does not fill the session cookie.
+        returned: false,
       },
     },
   },

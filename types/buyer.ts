@@ -20,3 +20,13 @@ export type BuyerOverview = {
   recentOrders: Order[];
   recentReviews: { _id: string; rating: number; comment: string }[];
 };
+
+export type WishlistItem = {
+  _id: string;
+  title: string;
+  image: string;
+  price: number;
+  priceDrop: number;
+  location: string;
+  availability: "available" | "sold" | "unavailable";
+};

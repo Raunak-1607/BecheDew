@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Heart, MapPin, MessageCircle } from "lucide-react";
+import { toggleWishlist } from "@/lib/actions/wishlist";
 import { authClient } from "@/lib/auth-client";
 import { capitalize, formatPrice } from "@/lib/format";
 import type { ListingDetails } from "@/types/listing";
@@ -54,13 +55,33 @@ const Gallery = ({ images, title }: { images: string[]; title: string }) => {
   );
 };
 
-const PurchasePanel = ({ listing }: { listing: ListingDetails }) => {
+type PurchasePanelProps = {
+  listing: ListingDetails;
+  initiallySaved: boolean;
+};
+
+const PurchasePanel = ({ listing, initiallySaved }: PurchasePanelProps) => {
   const [notice, setNotice] = useState("");
+  const [isSaved, setIsSaved] = useState(initiallySaved);
+  const [isSaving, setIsSaving] = useState(false);
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const user = session?.user as { role?: string } | undefined;
   const comingSoon = (feature: string) =>
     setNotice(`${feature} is not available yet.`);
+
+  const handleWishlist = async () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+    setNotice("");
+    setIsSaving(true);
+    const res = await toggleWishlist(listing._id);
+    if (res.ok && res.data) setIsSaved(res.data.isSaved);
+    else setNotice(res.message || "Could not update your wishlist.");
+    setIsSaving(false);
+  };
 
   return (
     <div className={cardClass}>
@@ -101,14 +122,21 @@ const PurchasePanel = ({ listing }: { listing: ListingDetails }) => {
       )}
 
       <div className="mt-3 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => comingSoon("Wishlist")}
-          className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#CBD5E1] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
-        >
-          <Heart className="size-4" aria-hidden="true" />
-          Save to Wishlist
-        </button>
+        {user?.role !== "admin" && (
+          <button
+            type="button"
+            onClick={handleWishlist}
+            disabled={isSaving}
+            aria-pressed={isSaved}
+            className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#CBD5E1] text-[13.5px] font-semibold whitespace-nowrap text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-60"
+          >
+            <Heart
+              className={`size-4 ${isSaved ? "fill-[#DC2626] text-[#DC2626]" : ""}`}
+              aria-hidden="true"
+            />
+            {isSaved ? "Saved" : "Save to Wishlist"}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => comingSoon("Chat")}
@@ -153,7 +181,12 @@ const SellerCard = ({ seller }: { seller: ListingDetails["seller"] }) => {
   );
 };
 
-const ListingView = ({ listing }: { listing: ListingDetails | null }) => {
+type ListingViewProps = {
+  listing: ListingDetails | null;
+  isSaved: boolean;
+};
+
+const ListingView = ({ listing, isSaved }: ListingViewProps) => {
   const router = useRouter();
 
   return (
@@ -183,7 +216,7 @@ const ListingView = ({ listing }: { listing: ListingDetails | null }) => {
 
             {/* Sits under the photos on mobile, beside them on desktop. */}
             <aside className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <PurchasePanel listing={listing} />
+              <PurchasePanel listing={listing} initiallySaved={isSaved} />
               <SellerCard seller={listing.seller} />
             </aside>
 
@@ -205,7 +238,10 @@ const ListingView = ({ listing }: { listing: ListingDetails | null }) => {
               ) : (
                 <ul className="mt-2 space-y-2">
                   {listing.reviews.map((review) => (
-                    <li key={review._id} className="text-[13.5px] text-[#475569]">
+                    <li
+                      key={review._id}
+                      className="text-[13.5px] text-[#475569]"
+                    >
                       <span className="text-[#D97706]">
                         {"★".repeat(Math.round(review.rating))}
                       </span>{" "}

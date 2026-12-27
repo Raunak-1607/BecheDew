@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
+  Heart,
   LayoutDashboard,
   List,
   LogOut,
@@ -48,6 +49,7 @@ const sellerMenus: MenuItem[] = [
     href: "/dashboard/Seller/purchases",
     icon: ShoppingBag,
   },
+  { label: "Wishlist", href: "/dashboard/Seller/wishlist", icon: Heart },
   {
     label: "Business Profile",
     href: "/dashboard/Seller/profile",
