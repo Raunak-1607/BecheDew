@@ -4,12 +4,19 @@ import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import ChatWidget from "@/components/chat/ChatWidget";
 
 function HeaderNav() {
   const pathname = usePathname();
   if (pathname.startsWith("/dashboard")) return null;
   return <Navbar />;
 }
+
+const Assistant = () => {
+  const pathname = usePathname();
+  if (pathname.startsWith("/dashboard")) return null;
+  return <ChatWidget />;
+};
 
 function BottomFooter() {
   const pathname = usePathname();
@@ -30,6 +37,9 @@ export default function PublicLayout({
       <main className="flex flex-1 flex-col">{children}</main>
       <Suspense fallback={null}>
         <BottomFooter />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Assistant />
       </Suspense>
     </div>
   );
