@@ -1,6 +1,5 @@
-import Link from "next/link";
-import { Smartphone } from "lucide-react";
 import { connection } from "next/server";
+import CategoryCard from "@/components/CategoryCard";
 import { getCategories } from "@/lib/actions/categories";
 
 const CategorySection = async () => {
@@ -21,23 +20,8 @@ const CategorySection = async () => {
         ) : (
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {data.map((category) => (
-                  <Link
-                    key={category._id}
-                    href={`/listings?category=${category.slug}`}
-                    className="flex flex-col items-center rounded-2xl border border-[#E2E8F0] bg-white px-3 py-5 text-center transition-colors hover:border-[#0D7A6F]"
-                  >
-                    <span className="flex size-[52px] items-center justify-center rounded-full bg-[#E6F5F3] text-[#0D7A6F]">
-                      <Smartphone className="size-6" aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-3 text-[15px] font-bold text-[#0F172A]">
-                      {category.name}
-                    </h3>
-                    <p className="mt-2 text-[13px] text-[#64748B]">
-                      {category.listingCount.toLocaleString("en-US")}{" "}
-                      {category.listingCount === 1 ? "listing" : "listings"}
-                    </p>
-                  </Link>
-                ))}
+              <CategoryCard key={category._id} category={category} />
+            ))}
           </div>
         )}
       </div>

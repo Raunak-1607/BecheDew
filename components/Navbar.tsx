@@ -16,6 +16,10 @@ const navLinks = [
   { name: "Contact", href: "/contact" },
 ];
 
+// Also active on inner pages, such as /categories/books.
+const isActiveLink = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
+
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -69,7 +73,7 @@ export default function Navbar() {
         {/* Desktop Navigation Links */}
         <div className="hidden items-center gap-5 lg:flex xl:gap-7">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive = isActiveLink(pathname, link.href);
             return (
               <Link
                 key={link.name}
@@ -184,7 +188,7 @@ export default function Navbar() {
 
           <div className="flex flex-col gap-1">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+              const isActive = isActiveLink(pathname, link.href);
               return (
                 <Link
                   key={link.name}
