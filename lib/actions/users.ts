@@ -4,6 +4,8 @@ import type { AdminSeller, AdminUser } from "@/types/admin";
 
 export type SellerApplication = {
   status: "pending" | "approved" | "rejected";
+  businessName: string;
+  businessDescription: string;
   createdAt: string;
 };
 
@@ -45,19 +47,20 @@ export const getAdminSellers = async (
   }
 };
 
+// null = never applied, undefined = the request failed.
 export const getSellerApplication = async (
   token: string | null
-): Promise<SellerApplication | null> => {
+): Promise<SellerApplication | null | undefined> => {
   try {
     const res = await fetch(`${getBaseUrl()}/users/me/seller-application`, {
       cache: "no-store",
       headers: token ? { authorization: `Bearer ${token}` } : {},
     });
-    if (!res.ok) return null;
+    if (!res.ok) return undefined;
     const result = await res.json();
     return result.data;
   } catch {
-    return null;
+    return undefined;
   }
 };
 

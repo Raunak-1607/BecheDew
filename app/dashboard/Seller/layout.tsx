@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2, UserRound } from "lucide-react";
 import { SellerSidebar } from "@/components/seller-sidebar";
-import { SellerStatusScreen } from "@/components/seller/seller-status";
+import { SellerUnauthorized } from "@/components/seller/seller-status";
 import {
   SidebarInset,
   SidebarProvider,
@@ -41,7 +41,14 @@ export default function SellerDashboardLayout({
     }
   }, [isPending, user, pathname, router]);
 
-  if (isPending || !user) {
+  // Sellers who are not approved yet follow their application instead.
+  const isWaiting =
+    user?.role === "seller" && user.sellerStatus !== "approved";
+  useEffect(() => {
+    if (isWaiting) router.replace("/seller-status");
+  }, [isWaiting, router]);
+
+  if (isPending || !user || isWaiting) {
     return (
       <div
         role="status"
@@ -54,15 +61,7 @@ export default function SellerDashboardLayout({
   }
 
   if (user.role !== "seller") {
-    return <SellerStatusScreen variant="unauthorized" />;
-  }
-
-  if (user.sellerStatus !== "approved") {
-    return (
-      <SellerStatusScreen
-        variant={user.sellerStatus === "rejected" ? "rejected" : "pending"}
-      />
-    );
+    return <SellerUnauthorized />;
   }
 
   return (
