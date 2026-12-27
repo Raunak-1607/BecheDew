@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Hourglass, Loader2, XCircle } from "lucide-react";
+import { Loader2, XCircle } from "lucide-react";
+import { ImageUpload } from "@/components/ImageUpload";
 import { authClient } from "@/lib/auth-client";
 import { saveSellerApplication } from "@/lib/actions/users";
 import type { SellerApplication } from "@/lib/actions/users";
@@ -20,20 +21,11 @@ const ApplicationForm = ({
 }) => {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // A new seller is "pending" before applying, so only trust a sent application.
-  const status =
-    application?.status ??
-    (accountStatus === "rejected" ? accountStatus : undefined);
-  const hasPendingApplication = application?.status === "pending";
-  const submittedOn = application?.createdAt
-    ? new Date(application.createdAt).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : null;
+  const isRejected =
+    application?.status === "rejected" || accountStatus === "rejected";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,8 +48,8 @@ const ApplicationForm = ({
       setErrorMessage("Business description must be 10 to 1000 characters.");
       return;
     }
-    if (!/^https?:\/\/\S+$/i.test(nidOrDocument)) {
-      setErrorMessage("Enter a valid link to your NID or document.");
+    if (!nidOrDocument) {
+      setErrorMessage("Upload a photo of your NID or document.");
       return;
     }
 
@@ -67,9 +59,12 @@ const ApplicationForm = ({
       businessDescription,
       nidOrDocument,
     });
-    if (res.ok) router.refresh();
-    else setErrorMessage(res.message || "Could not send the application.");
-    setIsSaving(false);
+    if (res.ok) {
+      router.push("/seller-status");
+    } else {
+      setErrorMessage(res.message || "Could not send the application.");
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -85,16 +80,7 @@ const ApplicationForm = ({
         Submit your business details &amp; NID document for admin verification.
       </p>
 
-      {status === "pending" && (
-        <p className="mt-5 flex items-start gap-2 rounded-xl bg-[#FEF3C7] px-4 py-3 text-[13px] font-semibold text-[#B45309]">
-          <Hourglass className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <span>
-            Application Status: Pending Admin Review
-            {submittedOn && ` (Submitted ${submittedOn})`}
-          </span>
-        </p>
-      )}
-      {status === "rejected" && (
+      {isRejected && (
         <p className="mt-5 flex items-start gap-2 rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13px] font-semibold text-[#B91C1C]">
           <XCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>
@@ -143,24 +129,23 @@ const ApplicationForm = ({
           <label htmlFor="nidOrDocument" className={labelClass}>
             NID / Verification Document
           </label>
-          <input
+          <ImageUpload
             id="nidOrDocument"
             name="nidOrDocument"
-            type="url"
-            placeholder="Link to your PDF or JPG document"
-            className={`h-11 ${fieldClass}`}
+            onUploadingChange={setIsUploading}
           />
+          <p className="mt-2 text-[12.5px] text-[#64748B]">
+            Upload a clear photo of your NID or business document (JPG or PNG).
+          </p>
         </div>
 
         <button
           type="submit"
-          disabled={isSaving || hasPendingApplication}
+          disabled={isSaving || isUploading}
           className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0D7A6F] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#095C54] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSaving && <Loader2 className="size-4 animate-spin" />}
-          {hasPendingApplication
-            ? "Application Submitted"
-            : "Submit Seller Application"}
+          Submit Seller Application
         </button>
       </form>
     </div>
