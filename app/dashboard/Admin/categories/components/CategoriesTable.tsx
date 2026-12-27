@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageUpload } from "@/components/ImageUpload";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
@@ -27,6 +28,7 @@ const CategoryForm = ({
   onCancel: () => void;
 }) => {
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -76,13 +78,6 @@ const CategoryForm = ({
         defaultValue={category?.name}
         className={inputClass}
       />
-      <input
-        name="image"
-        aria-label="Image URL"
-        placeholder="Image URL (optional)"
-        defaultValue={category?.image}
-        className={inputClass}
-      />
       <textarea
         name="description"
         aria-label="Description"
@@ -91,6 +86,17 @@ const CategoryForm = ({
         rows={2}
         className={`sm:col-span-2 ${inputClass}`}
       />
+      <div className="sm:col-span-2">
+        <p className="mb-2 text-[13px] text-[#64748B]">
+          Category image (optional)
+        </p>
+        <ImageUpload
+          id="image"
+          name="image"
+          initial={category?.image ? [category.image] : []}
+          onUploadingChange={setIsUploading}
+        />
+      </div>
       <label className="flex items-center gap-2 text-[13.5px]">
         <input
           type="checkbox"
@@ -103,7 +109,7 @@ const CategoryForm = ({
         <ActionButton onClick={onCancel}>Cancel</ActionButton>
         <button
           type="submit"
-          disabled={isSaving}
+          disabled={isSaving || isUploading}
           className="h-9 cursor-pointer rounded-[10px] bg-[#0D7A6F] px-4 text-[13px] font-semibold text-white hover:bg-[#095C54] disabled:opacity-70"
         >
           {isSaving ? "Saving..." : "Save Category"}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageUpload } from "@/components/ImageUpload";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Info, Loader2 } from "lucide-react";
@@ -31,6 +32,7 @@ export const ListingForm = ({
   const router = useRouter();
   const [categoryId, setCategoryId] = useState(listing?.categoryId ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -60,7 +62,7 @@ export const ListingForm = ({
     } else if (!location) {
       problem = "Location is required.";
     } else if (images.length < 1 || images.length > 5) {
-      problem = "Add 1 to 5 image URLs.";
+      problem = "Upload 1 to 5 images.";
     } else if (!images.every(isWebUrl)) {
       problem = "Each image must be a valid http or https URL.";
     }
@@ -220,21 +222,20 @@ export const ListingForm = ({
 
         <div>
           <label htmlFor="images" className={labelClass}>
-            Product Images (1 to 5 URLs, one per line)
+            Product Images (1 to 5)
           </label>
-          <textarea
+          <ImageUpload
             id="images"
             name="images"
-            rows={3}
-            defaultValue={listing?.images.join("\n")}
-            placeholder="https://... (16:10 photos recommended)"
-            className={`resize-none py-3 ${fieldClass}`}
+            max={5}
+            initial={listing?.images}
+            onUploadingChange={setIsUploading}
           />
         </div>
 
         <button
           type="submit"
-          disabled={isSaving}
+          disabled={isSaving || isUploading}
           className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0D7A6F] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[#095C54] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSaving && <Loader2 className="size-4 animate-spin" />}

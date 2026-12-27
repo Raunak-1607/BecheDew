@@ -1,5 +1,6 @@
 "use client";
 
+import { ImageUpload } from "@/components/ImageUpload";
 import React, { useState } from "react";
 import { BadgeCheck, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -8,10 +9,11 @@ const fieldClass =
   "w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none";
 const labelClass = "mb-1.5 block text-[13.5px] font-semibold text-[#0F172A]";
 
-export default function SellerProfilePage() {
+const SellerProfilePage = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [notice, setNotice] = useState({ error: "", success: "" });
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -61,11 +63,6 @@ export default function SellerProfilePage() {
     },
     { name: "phone", label: "Contact Phone", value: user?.phone },
     { name: "address", label: "Pickup Address", value: user?.address },
-    {
-      name: "profileImage",
-      label: "Profile / Store Logo URL",
-      value: user?.profileImage || user?.image,
-    },
   ];
 
   return (
@@ -102,12 +99,25 @@ export default function SellerProfilePage() {
               key={field.value || field.name}
               id={field.name}
               name={field.name}
-              type={field.name === "profileImage" ? "url" : "text"}
+              type="text"
               defaultValue={field.value || ""}
               className={`h-11 ${fieldClass}`}
             />
           </div>
         ))}
+
+        <div>
+          <label htmlFor="profileImage" className={labelClass}>
+            Profile / Store Logo
+          </label>
+          <ImageUpload
+            key={user?.profileImage || user?.image || "profileImage"}
+            id="profileImage"
+            name="profileImage"
+            initial={[user?.profileImage || user?.image || ""]}
+            onUploadingChange={setIsUploading}
+          />
+        </div>
 
         <div>
           <label htmlFor="businessDescription" className={labelClass}>
@@ -125,7 +135,7 @@ export default function SellerProfilePage() {
 
         <button
           type="submit"
-          disabled={isSaving}
+          disabled={isSaving || isUploading}
           className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0D7A6F] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[#095C54] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSaving && <Loader2 className="size-4 animate-spin" />}
@@ -134,4 +144,6 @@ export default function SellerProfilePage() {
       </form>
     </div>
   );
-}
+};
+
+export default SellerProfilePage;
