@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 
 const benefits = [
   "Verified Sellers",
@@ -18,9 +19,9 @@ export default function WhyChooseSection() {
         </h2>
 
         {/* Benefit Chips */}
-        <div className="mt-5 flex flex-wrap items-center gap-3">
+        <RevealGroup className="mt-5 flex flex-wrap items-center gap-3">
           {benefits.map((benefit) => (
-            <span
+            <RevealItem
               key={benefit}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#0F172A] shadow-2xs"
             >
@@ -29,12 +30,12 @@ export default function WhyChooseSection() {
                 aria-hidden="true"
               />
               <span>{benefit}</span>
-            </span>
+            </RevealItem>
           ))}
-        </div>
+        </RevealGroup>
 
         {/* Sell CTA Banner */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#0D7A6F] px-6 py-7 sm:flex-row sm:items-center sm:px-9 sm:py-8">
+        <Reveal className="mt-8 flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#0D7A6F] px-6 py-7 sm:flex-row sm:items-center sm:px-9 sm:py-8">
           <div>
             <h3 className="text-[20px] font-bold tracking-tight text-white sm:text-[24px]">
               Ready to sell your pre-owned items?
@@ -50,7 +51,7 @@ export default function WhyChooseSection() {
           >
             Start Selling Now
           </Link>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

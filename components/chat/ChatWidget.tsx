@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
+import { motion } from "motion/react";
 import ChatPanel from "@/components/chat/ChatPanel";
 
 const ChatWidget = () => {
@@ -15,9 +16,14 @@ const ChatWidget = () => {
   return (
     <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
       {/* Hidden instead of removed, so closing keeps the conversation. */}
-      <div className={isOpen ? "" : "hidden"}>
+      <motion.div
+        initial={false}
+        animate={isOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className={isOpen ? "" : "hidden"}
+      >
         <ChatPanel isOpen={isOpen} />
-      </div>
+      </motion.div>
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}

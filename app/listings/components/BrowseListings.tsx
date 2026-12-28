@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import ListingCard from "@/components/ListingCard";
+import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import FilterSidebar, { type Filters } from "@/components/listings/FilterSidebar";
 import Pagination from "@/components/listings/Pagination";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -154,11 +155,14 @@ const BrowseListings = ({
             </p>
           ) : (
             <>
-              <div className={gridClass}>
+              {/* A new key plays the animation again for new results. */}
+              <RevealGroup key={query} className={gridClass}>
                 {listings.map((listing) => (
-                  <ListingCard key={listing._id} listing={listing} />
+                  <RevealItem key={listing._id} className="grid" isLifted>
+                    <ListingCard listing={listing} />
+                  </RevealItem>
                 ))}
-              </div>
+              </RevealGroup>
               {data && data.totalPages > 1 && (
                 <Pagination
                   page={data.page}

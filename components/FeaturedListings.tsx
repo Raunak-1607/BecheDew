@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import ListingCard from "@/components/ListingCard";
+import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getListings } from "@/lib/actions/listings";
 
@@ -24,11 +25,13 @@ const FeaturedGrid = async () => {
   }
 
   return (
-    <div className={gridClass}>
+    <RevealGroup className={gridClass}>
       {featured.map((listing) => (
-        <ListingCard key={listing._id} listing={listing} />
+        <RevealItem key={listing._id} className="grid" isLifted>
+          <ListingCard listing={listing} />
+        </RevealItem>
       ))}
-    </div>
+    </RevealGroup>
   );
 };
 

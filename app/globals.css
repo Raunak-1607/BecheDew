@@ -138,3 +138,10 @@
     @apply font-sans;
     }
 }
+
+/* Smooth scrolling, unless the device asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import CategoryBanner from "@/components/CategoryBanner";
 import CategoryCard from "@/components/CategoryCard";
+import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { getCategories } from "@/lib/actions/categories";
 import { LOAD_ERROR } from "@/lib/messages";
 
@@ -22,11 +23,13 @@ const CategoriesPage = async () => {
               {categories ? "No categories yet." : LOAD_ERROR}
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            <RevealGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {categories.map((category) => (
-                <CategoryCard key={category._id} category={category} />
+                <RevealItem key={category._id} className="grid" isLifted>
+                  <CategoryCard category={category} />
+                </RevealItem>
               ))}
-            </div>
+            </RevealGroup>
           )}
         </div>
       </section>

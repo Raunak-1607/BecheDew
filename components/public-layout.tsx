@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
+import { MotionConfig } from "motion/react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import ChatWidget from "@/components/chat/ChatWidget";
@@ -30,17 +31,20 @@ export default function PublicLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
-      <Suspense fallback={<div className="h-[72px] w-full bg-white" />}>
-        <HeaderNav />
-      </Suspense>
-      <main className="flex flex-1 flex-col">{children}</main>
-      <Suspense fallback={null}>
-        <BottomFooter />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Assistant />
-      </Suspense>
-    </div>
+    // Follows the "reduce motion" setting of the visitor's device.
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+        <Suspense fallback={<div className="h-[72px] w-full bg-white" />}>
+          <HeaderNav />
+        </Suspense>
+        <main className="flex flex-1 flex-col">{children}</main>
+        <Suspense fallback={null}>
+          <BottomFooter />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Assistant />
+        </Suspense>
+      </div>
+    </MotionConfig>
   );
 }

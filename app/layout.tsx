@@ -28,6 +28,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={cn(plusJakartaSans.variable, "antialiased font-sans")}
     >
       <body className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">

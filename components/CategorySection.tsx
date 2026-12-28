@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import CategoryCard from "@/components/CategoryCard";
+import { RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { getCategories } from "@/lib/actions/categories";
 
 const CategorySection = async () => {
@@ -18,11 +19,13 @@ const CategorySection = async () => {
             Categories could not be loaded. Please refresh the page.
           </p>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <RevealGroup className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {data.map((category) => (
-              <CategoryCard key={category._id} category={category} />
+              <RevealItem key={category._id} className="grid" isLifted>
+                <CategoryCard category={category} />
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         )}
       </div>
     </section>
