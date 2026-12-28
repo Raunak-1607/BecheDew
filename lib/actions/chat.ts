@@ -1,3 +1,4 @@
+import { getBaseUrl } from "@/lib/base-url";
 import { getTokenByClient } from "@/lib/GetTokenClient";
 import type { ActionResult } from "@/types/api";
 import type { PublicListing } from "@/types/listing";
@@ -8,12 +9,6 @@ export type ChatListing = Pick<
 >;
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
-
-const getBaseUrl = () => {
-  return (
-    process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api/v1"
-  );
-};
 
 export const sendChatMessage = async (
   message: string,

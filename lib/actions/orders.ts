@@ -1,13 +1,8 @@
+import { getBaseUrl } from "@/lib/base-url";
 import { getTokenByClient } from "@/lib/GetTokenClient";
 import type { ActionResult } from "@/types/api";
 import type { AdminOrder } from "@/types/admin";
 import type { Order, OrderDetails } from "@/types/seller";
-
-const getBaseUrl = () => {
-  return (
-    process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api/v1"
-  );
-};
 
 export const getMyOrders = async (
   token: string | null

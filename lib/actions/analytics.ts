@@ -1,12 +1,7 @@
+import { getBaseUrl } from "@/lib/base-url";
 import type { AdminOverview } from "@/types/admin";
 import type { BuyerOverview } from "@/types/buyer";
 import type { SellerOverview } from "@/types/seller";
-
-const getBaseUrl = () => {
-  return (
-    process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api/v1"
-  );
-};
 
 export const getSellerOverview = async (
   token: string | null

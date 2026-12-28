@@ -1,12 +1,7 @@
+import { getBaseUrl } from "@/lib/base-url";
 import { getTokenByClient } from "@/lib/GetTokenClient";
 import type { ActionResult } from "@/types/api";
 import type { WishlistItem } from "@/types/buyer";
-
-const getBaseUrl = () => {
-  return (
-    process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api/v1"
-  );
-};
 
 export const getWishlist = async (
   token: string | null,

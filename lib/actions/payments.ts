@@ -1,3 +1,4 @@
+import { getBaseUrl } from "@/lib/base-url";
 import { getTokenByClient } from "@/lib/GetTokenClient";
 import type { ActionResult } from "@/types/api";
 import type { Transaction } from "@/types/admin";
@@ -7,12 +8,6 @@ export type PaymentCheck = {
   title: string;
   amount: number;
   paymentStatus: "unpaid" | "paid" | "failed" | "refunded";
-};
-
-const getBaseUrl = () => {
-  return (
-    process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api/v1"
-  );
 };
 
 export const getTransactions = async (
