@@ -74,6 +74,12 @@ export const auth = betterAuth({
     // Same minimum as the register form. BetterAuth uses 8 by default.
     minPasswordLength: 6,
   },
+   socialProviders: {
+        google: { 
+            clientId: process.env.GOOGLE_CLIENT_ID as string, 
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET as string, 
+        }, 
+    },
   user: {
     modelName: "users",
     additionalFields: {

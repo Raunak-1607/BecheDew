@@ -1,60 +1,68 @@
-"use client";
+"use client"
 
-import React, { useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { toast } from "@heroui/react";
-import { authClient } from "@/lib/auth-client";
+import React, { useState } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { toast } from "@heroui/react"
+import { authClient } from "@/lib/auth-client"
 
 const LoginPage = () => {
-  const router = useRouter();
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const router = useRouter()
+  const [showPassword, setShowPassword] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("")
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setErrorMessage("");
+    e.preventDefault()
+    setErrorMessage("")
 
-    const formData = new FormData(e.currentTarget);
-    const email = String(formData.get("email") || "").trim().toLowerCase();
-    const password = String(formData.get("password") || "");
+    const formData = new FormData(e.currentTarget)
+    const email = String(formData.get("email") || "")
+      .trim()
+      .toLowerCase()
+    const password = String(formData.get("password") || "")
 
-    setIsLoading(true);
+    setIsLoading(true)
     try {
       const { data, error } = await authClient.signIn.email({
         email,
         password,
-      });
+      })
 
       if (error) {
         const message =
-          error.message || "Invalid email or password. Please try again.";
-        setErrorMessage(message);
-        toast.danger("Could not log in", { description: message });
-        return;
+          error.message || "Invalid email or password. Please try again."
+        setErrorMessage(message)
+        toast.danger("Could not log in", { description: message })
+        return
       }
 
       toast.success(`Welcome back, ${data.user.name}`, {
         description: "You are now logged in.",
-      });
+      })
       // Back to the page that asked for the login. Other websites are ignored.
       const target = new URLSearchParams(window.location.search).get(
         "callbackUrl"
-      );
-      router.push(target && /^\/(?![/\\])/.test(target) ? target : "/");
-      router.refresh();
+      )
+      router.push(target && /^\/(?![/\\])/.test(target) ? target : "/")
+      router.refresh()
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Something went wrong.";
-      setErrorMessage(message);
-      toast.danger("Could not log in", { description: message });
+        err instanceof Error ? err.message : "Something went wrong."
+      setErrorMessage(message)
+      toast.danger("Could not log in", { description: message })
     } finally {
-      setIsLoading(false);
+      setIsLoading(false)
     }
-  };
+  }
+
+  const signIn = async () => {
+    const data = await authClient.signIn.social({
+      provider: "google",
+    })
+  }
 
   return (
     <section className="flex flex-1 items-center justify-center bg-[#F8FAFC] px-4 py-12 sm:px-6 sm:py-16">
@@ -94,7 +102,7 @@ const LoginPage = () => {
               required
               autoComplete="email"
               placeholder="raunak@bechedaw.com"
-              className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[14px] text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -113,7 +121,7 @@ const LoginPage = () => {
                 required
                 autoComplete="current-password"
                 placeholder="••••••••"
-                className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] pr-11 pl-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] pr-11 pl-3.5 text-[14px] text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
@@ -144,6 +152,7 @@ const LoginPage = () => {
         <button
           type="button"
           className="mt-3.5 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-[10px] border border-[#CBD5E1] bg-white px-5 text-[14px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+          onClick={signIn}
         >
           <Image
             src="/images/google-logo.svg"
@@ -166,7 +175,7 @@ const LoginPage = () => {
         </p>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default LoginPage;
+export default LoginPage
