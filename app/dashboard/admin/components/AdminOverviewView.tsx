@@ -64,7 +64,7 @@ const AdminOverviewView = ({
     { label: "Total Users", value: users?.length, note: "Buyer accounts" },
     {
       label: "Total Sellers",
-      value: sellers?.length,
+      value: sellers?.filter((seller) => !seller.isBuyer).length,
       note: sellers
         ? `${approved.length} Approved • ${pending.length} Pending`
         : "",

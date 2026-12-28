@@ -52,7 +52,7 @@ export const getSellerApplication = async (
   token: string | null
 ): Promise<SellerApplication | null | undefined> => {
   try {
-    const res = await fetch(`${getBaseUrl()}/users/me/seller-application`, {
+    const res = await fetch(`${getBaseUrl()}/seller-applications/me`, {
       cache: "no-store",
       headers: token ? { authorization: `Bearer ${token}` } : {},
     });
@@ -69,8 +69,8 @@ export const saveSellerApplication = async (
 ): Promise<ActionResult<unknown>> => {
   const token = await getTokenByClient();
   try {
-    const res = await fetch(`${getBaseUrl()}/users/me/seller-application`, {
-      method: "PATCH",
+    const res = await fetch(`${getBaseUrl()}/seller-applications`, {
+      method: "POST",
       headers: {
         "Content-Type": "application/json",
         ...(token ? { authorization: `Bearer ${token}` } : {}),

@@ -34,7 +34,10 @@ const SellersTable = ({ sellers }: { sellers: AdminSeller[] | null }) => {
       cell: (seller) => (
         <div title={seller.businessDescription}>
           <p className="font-semibold">{seller.businessName || "—"}</p>
-          <p className="text-[12px] text-[#64748B]">{seller.name}</p>
+          <p className="text-[12px] text-[#64748B]">
+            {seller.name}
+            {seller.isBuyer && " • Buyer applying to sell"}
+          </p>
         </div>
       ),
     },

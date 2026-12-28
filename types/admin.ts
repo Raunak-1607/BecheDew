@@ -17,6 +17,8 @@ export type AdminSeller = {
   nidOrDocument?: string;
   sellerStatus: "pending" | "approved" | "rejected";
   sellerAppliedAt?: string;
+  // A buyer who applied to become a seller.
+  isBuyer?: boolean;
   isBanned: boolean;
 };
 

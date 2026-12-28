@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShoppingCart, Store } from "lucide-react";
 import { toast } from "@heroui/react";
+import { ImageUpload } from "@/components/ImageUpload";
 import { authClient } from "@/lib/auth-client";
 import { saveFlashToast } from "@/lib/flash-toast";
 
@@ -19,6 +20,7 @@ function RegisterForm() {
   const [role, setRole] = useState<AccountPurpose>(initialRole);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -225,14 +227,12 @@ function RegisterForm() {
             htmlFor="profileImage"
             className="mb-1.5 block text-[13.5px] font-semibold text-[#0F172A]"
           >
-            Profile Image URL
+            Profile Image (optional)
           </label>
-          <input
+          <ImageUpload
             id="profileImage"
             name="profileImage"
-            type="url"
-            placeholder="https://... (optional)"
-            className="h-11 w-full rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#0D7A6F] focus:bg-white focus:outline-none"
+            onUploadingChange={setIsUploading}
           />
         </div>
 
@@ -297,7 +297,7 @@ function RegisterForm() {
 
         <button
           type="submit"
-          disabled={isLoading}
+          disabled={isLoading || isUploading}
           className="mt-2 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0D7A6F] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#095C54] disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isLoading && <Loader2 className="size-4 animate-spin" />}

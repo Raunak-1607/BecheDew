@@ -5,9 +5,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CheckCircle2, Hourglass, X, XCircle } from "lucide-react";
 import type { SellerApplication } from "@/lib/actions/users";
-import { authClient } from "@/lib/auth-client";
 import { formatDate } from "@/lib/format";
 import { LOAD_ERROR } from "@/lib/messages";
+import { openSellerDashboard } from "@/lib/open-seller-dashboard";
 
 const content = {
   pending: {
@@ -51,11 +51,9 @@ const ApplicationStatus = ({
 
   const checkAgain = () => startTransition(() => router.refresh());
 
-  // The session is cached in a cookie, so approval needs a fresh read.
   const openDashboard = async () => {
     setIsOpening(true);
-    await authClient.getSession({ query: { disableCookieCache: true } });
-    window.location.assign("/dashboard/seller");
+    await openSellerDashboard();
   };
 
   const checkButton = (
