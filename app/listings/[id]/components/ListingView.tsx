@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Heart, MapPin, MessageCircle } from "lucide-react";
+import { toast } from "@heroui/react";
 import { toggleWishlist } from "@/lib/actions/wishlist";
 import { authClient } from "@/lib/auth-client";
 import { capitalize, formatPrice } from "@/lib/format";
@@ -61,25 +62,32 @@ type PurchasePanelProps = {
 };
 
 const PurchasePanel = ({ listing, initiallySaved }: PurchasePanelProps) => {
-  const [notice, setNotice] = useState("");
   const [isSaved, setIsSaved] = useState(initiallySaved);
   const [isSaving, setIsSaving] = useState(false);
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const user = session?.user as { role?: string } | undefined;
   const comingSoon = (feature: string) =>
-    setNotice(`${feature} is not available yet.`);
+    toast.info(`${feature} is not available yet`);
 
   const handleWishlist = async () => {
     if (!user) {
       router.push("/login");
       return;
     }
-    setNotice("");
     setIsSaving(true);
     const res = await toggleWishlist(listing._id);
-    if (res.ok && res.data) setIsSaved(res.data.isSaved);
-    else setNotice(res.message || "Could not update your wishlist.");
+    if (res.ok && res.data) {
+      setIsSaved(res.data.isSaved);
+      toast.success(
+        res.data.isSaved ? "Saved to wishlist" : "Removed from wishlist",
+        { description: listing.title },
+      );
+    } else {
+      toast.danger("Could not update your wishlist", {
+        description: res.message,
+      });
+    }
     setIsSaving(false);
   };
 
@@ -146,12 +154,6 @@ const PurchasePanel = ({ listing, initiallySaved }: PurchasePanelProps) => {
           Chat with Seller
         </button>
       </div>
-
-      {notice && (
-        <p role="status" className="mt-3 text-[13px] text-[#B45309]">
-          {notice}
-        </p>
-      )}
     </div>
   );
 };

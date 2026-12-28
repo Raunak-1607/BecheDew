@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { toast } from "@heroui/react";
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
 import { capitalize, formatPrice } from "@/lib/format";
@@ -16,16 +17,20 @@ export const SalesTable = ({ orders }: { orders: Order[] | null }) => {
   const router = useRouter();
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const [actionError, setActionError] = useState("");
 
   const handleConfirm = async () => {
     if (!pending) return;
     setIsBusy(true);
-    setActionError("");
     const send = pending.type === "ship" ? shipOrder : deliverOrder;
     const res = await send(pending.order._id);
-    if (res.ok) router.refresh();
-    else setActionError(res.message || "Could not update the order.");
+    if (res.ok) {
+      toast.success(
+        `Order marked as ${pending.type === "ship" ? "shipped" : "delivered"}`
+      );
+      router.refresh();
+    } else {
+      toast.danger("Could not update the order", { description: res.message });
+    }
     setIsBusy(false);
     setPending(null);
   };
@@ -70,15 +75,6 @@ export const SalesTable = ({ orders }: { orders: Order[] | null }) => {
 
   return (
     <>
-      {actionError && (
-        <p
-          role="alert"
-          className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]"
-        >
-          {actionError}
-        </p>
-      )}
-
       <DataTable
         columns={columns}
         rows={orders ?? []}

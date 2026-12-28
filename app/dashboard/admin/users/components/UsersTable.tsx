@@ -3,22 +3,14 @@
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
 
-import {
-  ActionButton,
-  Panel,
-  SearchInput,
-} from "@/components/admin/admin-ui";
+import { ActionButton, Panel, SearchInput } from "@/components/admin/admin-ui";
 import { useAdminAction } from "@/hooks/use-admin-action";
 import type { AdminUser } from "@/types/admin";
 import { LOAD_ERROR } from "@/lib/messages";
 import { banUser, promoteUser } from "@/lib/actions/users";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 
-const UsersTable = ({
-  users,
-}: {
-  users: AdminUser[] | null;
-}) => {
+const UsersTable = ({ users }: { users: AdminUser[] | null }) => {
   const { filters, setFilter } = useUrlFilters();
   const search = filters.search ?? "";
   const action = useAdminAction();
@@ -40,6 +32,7 @@ const UsersTable = ({
                   title: "Promote to seller?",
                   description: `${user.name} will become an approved seller.`,
                   confirmLabel: "Promote",
+                  success: `${user.name} is now a seller`,
                   send: () => promoteUser(user._id),
                 })
               }
@@ -57,6 +50,7 @@ const UsersTable = ({
                   : `${user.name} will be signed out and blocked from signing in.`,
                 confirmLabel: user.isBanned ? "Unban" : "Ban",
                 destructive: !user.isBanned,
+                success: `${user.name} is ${user.isBanned ? "unbanned" : "banned"}`,
                 send: () => banUser(user._id, !user.isBanned),
               })
             }
@@ -71,7 +65,6 @@ const UsersTable = ({
   return (
     <Panel
       title="All User Role Accounts"
-      error={action.actionError}
       toolbar={
         <SearchInput
           value={search}

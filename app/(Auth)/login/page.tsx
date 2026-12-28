@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { toast } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
 
 const LoginPage = () => {
@@ -23,24 +24,29 @@ const LoginPage = () => {
 
     setIsLoading(true);
     try {
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email,
         password,
       });
 
       if (error) {
-        setErrorMessage(
-          error.message || "Invalid email or password. Please try again."
-        );
+        const message =
+          error.message || "Invalid email or password. Please try again.";
+        setErrorMessage(message);
+        toast.danger("Could not log in", { description: message });
         return;
       }
 
+      toast.success(`Welcome back, ${data.user.name}`, {
+        description: "You are now logged in.",
+      });
       router.push("/");
       router.refresh();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Something went wrong.";
       setErrorMessage(message);
+      toast.danger("Could not log in", { description: message });
     } finally {
       setIsLoading(false);
     }

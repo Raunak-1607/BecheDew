@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Loader2, Upload, X } from "lucide-react";
+import { toast } from "@heroui/react";
 import { uploadToImgBB } from "@/lib/upload";
 
 type ImageUploadProps = {
@@ -43,13 +44,22 @@ export const ImageUpload = ({
 
     setBusy(true);
     setError("");
+    let uploaded = 0;
     for (const file of files) {
       try {
         const url = await uploadToImgBB(file);
         setUrls((current) => (max === 1 ? [url] : [...current, url]));
+        uploaded += 1;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Image upload failed.");
+        const message = err instanceof Error ? err.message : "Try again.";
+        setError(message);
+        toast.danger("Image upload failed", { description: message });
       }
+    }
+    if (uploaded) {
+      toast.success(
+        uploaded === 1 ? "Image uploaded" : `${uploaded} images uploaded`
+      );
     }
     setBusy(false);
   };

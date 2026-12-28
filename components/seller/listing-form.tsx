@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@heroui/react";
 import { ImageUpload } from "@/components/ImageUpload";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -86,10 +87,17 @@ export const ListingForm = ({
       ? await updateListing(listing._id, input)
       : await createListing(input);
     if (res.ok) {
+      toast.success(listing ? "Listing updated" : "Listing created", {
+        description: listing
+          ? title
+          : "It will be visible after an admin approves it.",
+      });
       router.push("/dashboard/seller/listings");
       router.refresh();
     } else {
-      setErrorMessage(res.message || "Could not save the listing.");
+      const message = res.message || "Please try again.";
+      setErrorMessage(message);
+      toast.danger("Could not save the listing", { description: message });
       setIsSaving(false);
     }
   };

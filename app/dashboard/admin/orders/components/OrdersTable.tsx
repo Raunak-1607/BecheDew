@@ -17,11 +17,7 @@ import { LOAD_ERROR } from "@/lib/messages";
 import { refundOrder } from "@/lib/actions/orders";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 
-const OrdersTable = ({
-  orders,
-}: {
-  orders: AdminOrder[] | null;
-}) => {
+const OrdersTable = ({ orders }: { orders: AdminOrder[] | null }) => {
   const [openId, setOpenId] = useState("");
   const { filters, setFilter } = useUrlFilters();
   const search = filters.search ?? "";
@@ -55,6 +51,7 @@ const OrdersTable = ({
                   description: `${formatPrice(order.amount)} for ${order.orderCode} will be marked as refunded.`,
                   confirmLabel: "Approve Refund",
                   destructive: true,
+                  success: `Order ${order.orderCode} refunded`,
                   send: () => refundOrder(order._id),
                 })
               }
@@ -70,7 +67,6 @@ const OrdersTable = ({
   return (
     <Panel
       title="All Platform Orders"
-      error={action.actionError}
       toolbar={
         <>
           <SearchInput

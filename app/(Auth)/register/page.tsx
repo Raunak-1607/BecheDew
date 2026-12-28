@@ -4,7 +4,9 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShoppingCart, Store } from "lucide-react";
+import { toast } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
+import { saveFlashToast } from "@/lib/flash-toast";
 
 type AccountPurpose = "user" | "seller";
 
@@ -18,12 +20,10 @@ function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage("");
-    setSuccessMessage("");
 
     const formData = new FormData(e.currentTarget);
     const name = String(formData.get("name") || "").trim();
@@ -63,30 +63,33 @@ function RegisterForm() {
       });
 
       if (error) {
-        setErrorMessage(
-          error.message || "Could not create account. Please try again."
-        );
+        const message =
+          error.message || "Could not create account. Please try again.";
+        setErrorMessage(message);
+        toast.danger("Could not create account", { description: message });
         return;
       }
 
-      setSuccessMessage(
-        role === "seller"
-          ? "Account created! Your seller status is pending admin approval."
-          : "Account created successfully! Redirecting..."
-      );
-
       if (role === "seller") {
         // Full load, so the new session is ready on the next page.
+        saveFlashToast(
+          "Account created",
+          "Now send your business details for admin approval."
+        );
         window.location.assign("/become-seller");
         return;
       }
 
+      toast.success("Account created", {
+        description: `Welcome to Bechedaw.com, ${name}.`,
+      });
       router.push("/");
       router.refresh();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Something went wrong.";
       setErrorMessage(message);
+      toast.danger("Could not create account", { description: message });
     } finally {
       setIsLoading(false);
     }
@@ -107,12 +110,6 @@ function RegisterForm() {
       {errorMessage && (
         <div className="mt-5 rounded-xl border border-[#FECACA] bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]">
           {errorMessage}
-        </div>
-      )}
-
-      {successMessage && (
-        <div className="mt-5 rounded-xl border border-[#BBF7D0] bg-[#DCFCE7] px-4 py-3 text-[13.5px] font-medium text-[#15803D]">
-          {successMessage}
         </div>
       )}
 

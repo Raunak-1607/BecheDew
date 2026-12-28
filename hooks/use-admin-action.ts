@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "@heroui/react";
 import type { ActionResult } from "@/types/api";
 
 export type AdminAction = {
@@ -7,6 +8,8 @@ export type AdminAction = {
   description: string;
   confirmLabel: string;
   destructive?: boolean;
+  // Shown in a toast when the action worked.
+  success: string;
   send: () => Promise<ActionResult>;
 };
 
@@ -15,26 +18,25 @@ export const useAdminAction = () => {
   const router = useRouter();
   const [action, setAction] = useState<AdminAction | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const [actionError, setActionError] = useState("");
-
-  const ask = (next: AdminAction) => {
-    setActionError("");
-    setAction(next);
-  };
 
   const run = async () => {
     if (!action) return;
     setIsBusy(true);
     const res = await action.send();
-    if (res.ok) router.refresh();
-    else setActionError(res.message || "The action failed.");
+    if (res.ok) {
+      toast.success(action.success);
+      router.refresh();
+    } else {
+      toast.danger("Action failed", {
+        description: res.message || "Please try again.",
+      });
+    }
     setIsBusy(false);
     setAction(null);
   };
 
   return {
-    ask,
-    actionError,
+    ask: setAction,
     dialog: {
       open: action !== null,
       title: action?.title ?? "",

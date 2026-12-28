@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart, MapPin } from "lucide-react";
+import { toast } from "@heroui/react";
 import { toggleWishlist } from "@/lib/actions/wishlist";
 import { formatPrice } from "@/lib/format";
 import { LOAD_ERROR } from "@/lib/messages";
@@ -27,18 +28,19 @@ const badge = (item: WishlistItem) => {
 const WishlistCard = ({ item }: { item: WishlistItem }) => {
   const router = useRouter();
   const [isRemoving, setIsRemoving] = useState(false);
-  const [error, setError] = useState("");
   const { label, tone } = badge(item);
   const isAvailable = item.availability === "available";
 
   const handleRemove = async () => {
     setIsRemoving(true);
-    setError("");
     const res = await toggleWishlist(item._id);
     if (res.ok) {
+      toast.success("Removed from wishlist", { description: item.title });
       router.refresh();
     } else {
-      setError(res.message || "Could not remove this listing.");
+      toast.danger("Could not remove this listing", {
+        description: res.message,
+      });
       setIsRemoving(false);
     }
   };
@@ -94,11 +96,6 @@ const WishlistCard = ({ item }: { item: WishlistItem }) => {
             {isRemoving ? "Removing..." : "Remove"}
           </button>
         </div>
-        {error && (
-          <p role="alert" className="mt-3 text-[13px] text-[#B91C1C]">
-            {error}
-          </p>
-        )}
       </div>
     </article>
   );

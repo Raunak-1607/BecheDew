@@ -14,6 +14,7 @@ import {
   ShoppingBag,
   Store,
 } from "lucide-react";
+import { toast } from "@heroui/react";
 import {
   Sidebar,
   SidebarContent,
@@ -88,7 +89,12 @@ export function SellerSidebar() {
   };
 
   const handleSignOut = async () => {
-    await authClient.signOut();
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.danger("Could not log out", { description: error.message });
+      return;
+    }
+    toast.success("You are logged out");
     if (isMobile) setOpenMobile(false);
     router.push("/");
     router.refresh();

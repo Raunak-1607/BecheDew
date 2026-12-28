@@ -8,11 +8,7 @@ import type { AdminReview } from "@/types/admin";
 import { LOAD_ERROR } from "@/lib/messages";
 import { removeReview } from "@/lib/actions/reviews";
 
-const ReviewsTable = ({
-  reviews,
-}: {
-  reviews: AdminReview[] | null;
-}) => {
+const ReviewsTable = ({ reviews }: { reviews: AdminReview[] | null }) => {
   const action = useAdminAction();
 
   const columns: Column<AdminReview>[] = [
@@ -33,6 +29,7 @@ const ReviewsTable = ({
               description: "This review will be removed from the platform.",
               confirmLabel: "Remove",
               destructive: true,
+              success: "Review removed",
               send: () => removeReview(review._id),
             })
           }
@@ -44,7 +41,7 @@ const ReviewsTable = ({
   ];
 
   return (
-    <Panel title="Platform Reviews Moderation" error={action.actionError}>
+    <Panel title="Platform Reviews Moderation">
       <DataTable
         columns={columns}
         rows={reviews ?? []}

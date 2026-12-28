@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import PublicLayout from "@/components/public-layout";
+import Toaster from "@/components/Toaster";
 import { cn } from "@/lib/utils";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -36,6 +37,7 @@ export default function RootLayout({
           enableSystem={false}
         >
           <PublicLayout>{children}</PublicLayout>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

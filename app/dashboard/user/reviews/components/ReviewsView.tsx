@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Star } from "lucide-react";
+import { toast } from "@heroui/react";
 import { DataTable, type Column } from "@/components/seller/data-table";
 import { formatDate } from "@/lib/format";
 import type { MyReviews } from "@/types/buyer";
@@ -34,9 +35,14 @@ const ReviewForm = ({
       comment: String(form.get("comment") || ""),
     });
     if (res.ok) {
+      toast.success("Review submitted", {
+        description: "Thank you for your feedback.",
+      });
       onSaved();
     } else {
-      setError(res.message || "Could not submit the review.");
+      const message = res.message || "Please try again.";
+      setError(message);
+      toast.danger("Could not submit the review", { description: message });
       setIsBusy(false);
     }
   };

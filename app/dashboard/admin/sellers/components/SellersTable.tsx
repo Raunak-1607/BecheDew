@@ -3,11 +3,7 @@
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
 
-import {
-  ActionButton,
-  FilterSelect,
-  Panel,
-} from "@/components/admin/admin-ui";
+import { ActionButton, FilterSelect, Panel } from "@/components/admin/admin-ui";
 import { useAdminAction } from "@/hooks/use-admin-action";
 import type { AdminSeller } from "@/types/admin";
 import { capitalize } from "@/lib/format";
@@ -15,11 +11,7 @@ import { LOAD_ERROR } from "@/lib/messages";
 import { banUser, reviewSeller, suspendSeller } from "@/lib/actions/users";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 
-const SellersTable = ({
-  sellers,
-}: {
-  sellers: AdminSeller[] | null;
-}) => {
+const SellersTable = ({ sellers }: { sellers: AdminSeller[] | null }) => {
   const { filters, setFilter } = useUrlFilters();
   const status = filters.status ?? "";
   const action = useAdminAction();
@@ -32,6 +24,7 @@ const SellersTable = ({
       }.`,
       confirmLabel: decision === "approve" ? "Approve" : "Reject",
       destructive: decision === "reject",
+      success: `Seller ${decision === "approve" ? "approved" : "rejected"}`,
       send: () => reviewSeller(seller._id, decision),
     });
 
@@ -93,6 +86,7 @@ const SellersTable = ({
                   description: `${seller.name} will be signed out and blocked from signing in.`,
                   confirmLabel: "Suspend",
                   destructive: true,
+                  success: "Seller suspended",
                   send: () => suspendSeller(seller._id),
                 })
               }
@@ -107,6 +101,7 @@ const SellersTable = ({
                   title: "Restore seller?",
                   description: `${seller.name} will be able to sign in again.`,
                   confirmLabel: "Restore",
+                  success: "Seller restored",
                   send: () => banUser(seller._id, false),
                 })
               }
@@ -122,7 +117,6 @@ const SellersTable = ({
   return (
     <Panel
       title="Seller Accounts & Applications"
-      error={action.actionError}
       toolbar={
         <FilterSelect
           label="Filter by status"

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@heroui/react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
@@ -61,8 +62,14 @@ const CategoryForm = ({
       ? await updateCategory(category._id, payload)
       : await createCategory(payload);
     setIsSaving(false);
-    if (res.ok) onSaved();
-    else setError(res.message || "Could not save the category.");
+    if (!res.ok) {
+      const message = res.message || "Please try again.";
+      setError(message);
+      toast.danger("Could not save the category", { description: message });
+      return;
+    }
+    toast.success(category ? "Category updated" : "Category created");
+    onSaved();
   };
 
   return (
@@ -124,11 +131,7 @@ const CategoryForm = ({
   );
 };
 
-const CategoriesTable = ({
-  categories,
-}: {
-  categories: Category[] | null;
-}) => {
+const CategoriesTable = ({ categories }: { categories: Category[] | null }) => {
   const router = useRouter();
   const action = useAdminAction();
   // undefined = form closed, null = new category
@@ -159,6 +162,7 @@ const CategoriesTable = ({
                   description: `"${category.name}" will be deleted.`,
                   confirmLabel: "Delete",
                   destructive: true,
+                  success: "Category deleted",
                   send: () => deleteCategory(category._id),
                 })
               }
@@ -174,7 +178,6 @@ const CategoriesTable = ({
   return (
     <Panel
       title="Categories"
-      error={action.actionError}
       toolbar={
         <ActionButton onClick={() => setEditing(null)}>
           + Add Category

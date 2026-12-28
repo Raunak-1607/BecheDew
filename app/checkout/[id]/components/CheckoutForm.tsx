@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import { toast } from "@heroui/react";
 import { formatPrice } from "@/lib/format";
 import type { ListingDetails } from "@/types/listing";
 import { LOAD_ERROR } from "@/lib/messages";
@@ -23,7 +24,9 @@ const CheckoutForm = ({ listing }: { listing: ListingDetails | null }) => {
     setIsPaying(true);
     setPayError("");
     const fail = (message?: string) => {
-      setPayError(message || "Could not start the payment.");
+      const reason = message || "Please try again.";
+      setPayError(reason);
+      toast.danger("Could not start the payment", { description: reason });
       setIsPaying(false);
     };
 

@@ -16,11 +16,7 @@ import { LOAD_ERROR } from "@/lib/messages";
 import { featureListing, moderateListing } from "@/lib/actions/listings";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 
-const ListingsTable = ({
-  listings,
-}: {
-  listings: AdminListing[] | null;
-}) => {
+const ListingsTable = ({ listings }: { listings: AdminListing[] | null }) => {
   const { filters, setFilter } = useUrlFilters();
   const search = filters.search ?? "";
   const status = filters.status ?? "";
@@ -30,13 +26,14 @@ const ListingsTable = ({
   const setListingStatus = (
     listing: AdminListing,
     next: "approved" | "rejected" | "removed",
-    label: string
+    label: string,
   ) =>
     action.ask({
       title: `${label} listing?`,
       description: `"${listing.title}" will be ${next}.`,
       confirmLabel: label,
       destructive: next !== "approved",
+      success: `Listing ${next}`,
       send: () => moderateListing(listing._id, next),
     });
 
@@ -79,6 +76,9 @@ const ListingsTable = ({
                     : "Feature listing?",
                   description: `"${listing.title}"`,
                   confirmLabel: listing.isFeatured ? "Unfeature" : "Feature",
+                  success: listing.isFeatured
+                    ? "Listing unfeatured"
+                    : "Listing featured",
                   send: () => featureListing(listing._id, !listing.isFeatured),
                 })
               }
@@ -102,7 +102,6 @@ const ListingsTable = ({
   return (
     <Panel
       title="Platform Listings Moderation"
-      error={action.actionError}
       toolbar={
         <>
           <SearchInput

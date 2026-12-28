@@ -2,12 +2,10 @@ import type { ReactNode } from "react";
 
 export const Panel = ({
   title,
-  error,
   toolbar,
   children,
 }: {
   title: string;
-  error?: string;
   toolbar?: ReactNode;
   children: ReactNode;
 }) => {
@@ -17,14 +15,6 @@ export const Panel = ({
         <h2 className="text-[16px] font-bold text-[#0F172A]">{title}</h2>
         {toolbar && <div className="flex flex-wrap gap-2">{toolbar}</div>}
       </div>
-      {error && (
-        <p
-          role="alert"
-          className="mt-3 rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]"
-        >
-          {error}
-        </p>
-      )}
       {children}
     </section>
   );

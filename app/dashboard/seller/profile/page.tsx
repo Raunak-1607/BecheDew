@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@heroui/react";
 import { ImageUpload } from "@/components/ImageUpload";
 import React, { useState } from "react";
 import { BadgeCheck, Loader2 } from "lucide-react";
@@ -14,7 +15,7 @@ const SellerProfilePage = () => {
   const user = session?.user;
   const [isSaving, setIsSaving] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [notice, setNotice] = useState({ error: "", success: "" });
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -22,15 +23,14 @@ const SellerProfilePage = () => {
     const text = (key: string) => String(formData.get(key) || "").trim();
 
     if (text("name").length < 2 || text("businessName").length < 2) {
-      setNotice({
-        error: "Your name and business name need at least 2 characters.",
-        success: "",
-      });
+      setErrorMessage(
+        "Your name and business name need at least 2 characters."
+      );
       return;
     }
 
     setIsSaving(true);
-    setNotice({ error: "", success: "" });
+    setErrorMessage("");
     try {
       const { error } = await authClient.updateUser({
         name: text("name"),
@@ -42,13 +42,15 @@ const SellerProfilePage = () => {
         address: text("address"),
       });
 
-      setNotice(
-        error
-          ? { error: error.message || "Could not save changes.", success: "" }
-          : { error: "", success: "Business profile updated." }
-      );
+      if (error) {
+        toast.danger("Could not save changes", { description: error.message });
+      } else {
+        toast.success("Business profile updated");
+      }
     } catch {
-      setNotice({ error: "Could not save changes.", success: "" });
+      toast.danger("Could not save changes", {
+        description: "Please check your connection and try again.",
+      });
     } finally {
       setIsSaving(false);
     }
@@ -75,20 +77,14 @@ const SellerProfilePage = () => {
         Verified Seller Account (Approved by Admin)
       </p>
 
-      {notice.error && (
+      {errorMessage && (
         <p
           role="alert"
           className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]"
         >
-          {notice.error}
+          {errorMessage}
         </p>
       )}
-      {notice.success && (
-        <p className="mt-4 rounded-xl bg-[#DCFCE7] px-4 py-3 text-[13.5px] font-medium text-[#15803D]">
-          {notice.success}
-        </p>
-      )}
-
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         {fields.map((field) => (
           <div key={field.name}>

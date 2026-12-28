@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, X } from "lucide-react";
+import { toast } from "@heroui/react";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 
@@ -41,7 +42,11 @@ export default function Navbar() {
 
   const handleSignOut = async () => {
     const { error } = await authClient.signOut();
-    if (error) return;
+    if (error) {
+      toast.danger("Could not log out", { description: error.message });
+      return;
+    }
+    toast.success("You are logged out");
     setIsMobileMenuOpen(false);
     router.push("/");
     router.refresh();

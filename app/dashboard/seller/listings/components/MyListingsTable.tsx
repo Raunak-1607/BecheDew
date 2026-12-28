@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "@heroui/react";
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
 import { capitalize, formatDate, formatPrice } from "@/lib/format";
@@ -26,16 +27,20 @@ const MyListingsTable = ({
   const router = useRouter();
   const [target, setTarget] = useState<SellerListing | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const [actionError, setActionError] = useState("");
   const listings = data ?? [];
 
   const handleDelete = async () => {
     if (!target) return;
     setIsBusy(true);
-    setActionError("");
     const res = await deleteListing(target._id);
-    if (res.ok) router.refresh();
-    else setActionError(res.message || "Could not delete the listing.");
+    if (res.ok) {
+      toast.success("Listing deleted", { description: target.title });
+      router.refresh();
+    } else {
+      toast.danger("Could not delete the listing", {
+        description: res.message,
+      });
+    }
     setIsBusy(false);
     setTarget(null);
   };
@@ -102,15 +107,6 @@ const MyListingsTable = ({
           Create Listing →
         </Link>
       </div>
-
-      {actionError && (
-        <p
-          role="alert"
-          className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]"
-        >
-          {actionError}
-        </p>
-      )}
 
       <DataTable
         columns={columns}

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, XCircle } from "lucide-react";
+import { toast } from "@heroui/react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { authClient } from "@/lib/auth-client";
 import { saveSellerApplication } from "@/lib/actions/users";
@@ -60,9 +61,14 @@ const ApplicationForm = ({
       nidOrDocument,
     });
     if (res.ok) {
+      toast.success("Application sent", {
+        description: "An admin will review your details.",
+      });
       router.push("/seller-status");
     } else {
-      setErrorMessage(res.message || "Could not send the application.");
+      const message = res.message || "Please try again.";
+      setErrorMessage(message);
+      toast.danger("Could not send the application", { description: message });
       setIsSaving(false);
     }
   };

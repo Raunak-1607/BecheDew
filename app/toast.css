@@ -1,0 +1,36 @@
+/*
+ * Only the toast styles from HeroUI. Its full theme reuses names such as
+ * --accent and --muted, which would change the colors of the shadcn components.
+ */
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/components/close-button.css" layer(components);
+@import "@heroui/styles/components/toast.css" layer(components);
+
+@theme inline {
+  --color-surface: var(--card);
+  --color-overlay: var(--card);
+  --color-overlay-foreground: var(--foreground);
+  --color-default: var(--secondary);
+  --color-default-hover: var(--border);
+  --color-focus: var(--ring);
+  --color-danger: #b91c1c;
+  --color-accent-soft-foreground: #0d7a6f;
+  --color-success-soft-foreground: #15803d;
+  --color-warning-soft-foreground: #b45309;
+  --color-danger-soft-foreground: #b91c1c;
+  --shadow-overlay: 0 0 0 1px var(--border), 0 12px 32px rgb(15 23 42 / 0.14);
+}
+
+:root {
+  --z-index-toast: 100;
+  --cursor-interactive: pointer;
+  --ease-smooth: ease;
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-out-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer utilities {
+  .toast .toast__description {
+    color: var(--muted-foreground);
+  }
+}

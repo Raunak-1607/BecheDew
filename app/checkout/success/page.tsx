@@ -1,3 +1,4 @@
+import { PaymentToast } from "@/components/orders/payment-toast";
 import { ResultCard } from "@/components/orders/result-card";
 import { getTokenByServer } from "@/lib/GetTokenServer";
 import { checkoutVerify } from "@/lib/actions/payments";
@@ -33,6 +34,18 @@ const CheckoutSuccessPage = async ({
 
   return (
     <ResultCard title={titles[result.paymentStatus]}>
+      <PaymentToast
+        id={sessionId}
+        type={
+          result.paymentStatus === "paid"
+            ? "success"
+            : result.paymentStatus === "failed"
+              ? "danger"
+              : "warning"
+        }
+        title={titles[result.paymentStatus]}
+        description={`Order ${result.orderCode} • ${formatPrice(result.amount)}`}
+      />
       <p className="font-semibold text-[#0F172A]">{result.title}</p>
       <p className="mt-1">
         Order {result.orderCode} • {formatPrice(result.amount)}

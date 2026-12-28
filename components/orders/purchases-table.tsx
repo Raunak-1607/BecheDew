@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { toast } from "@heroui/react";
 import { ConfirmDialog } from "@/components/seller/confirm-dialog";
 import { DataTable, type Column } from "@/components/seller/data-table";
 import { capitalize, formatPrice } from "@/lib/format";
@@ -20,21 +21,21 @@ export const PurchasesTable = ({ orders }: { orders: Order[] | null }) => {
   const [reviewTarget, setReviewTarget] = useState<Order | null>(null);
   const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const [notice, setNotice] = useState({ error: "", success: "" });
 
   const run = async (
     action: () => Promise<ActionResult>,
-    success: string
+    success?: string
   ) => {
     setIsBusy(true);
-    setNotice({ error: "", success: "" });
     const res = await action();
     setIsBusy(false);
     if (!res.ok) {
-      setNotice({ error: res.message || "Something went wrong.", success: "" });
+      toast.danger("Something went wrong", {
+        description: res.message || "Please try again.",
+      });
       return false;
     }
-    setNotice({ error: "", success });
+    if (success) toast.success(success);
     router.refresh();
     return true;
   };
@@ -44,11 +45,11 @@ export const PurchasesTable = ({ orders }: { orders: Order[] | null }) => {
       const res = await startCheckout(order._id);
       if (res.ok && res.data) window.location.assign(res.data.url);
       return res;
-    }, "Opening the payment page…");
+    });
 
   const handleCancel = async () => {
     if (!cancelTarget) return;
-    await run(() => cancelOrder(cancelTarget._id), "Order cancelled.");
+    await run(() => cancelOrder(cancelTarget._id), "Order cancelled");
     setCancelTarget(null);
   };
 
@@ -63,7 +64,7 @@ export const PurchasesTable = ({ orders }: { orders: Order[] | null }) => {
           rating: Number(formData.get("rating")),
           comment: String(formData.get("comment") || "").trim(),
         }),
-      "Review submitted."
+      "Review submitted"
     );
     if (saved) setReviewTarget(null);
   };
@@ -125,20 +126,6 @@ export const PurchasesTable = ({ orders }: { orders: Order[] | null }) => {
         <h2 className="text-[17px] font-bold text-[#0F172A]">
           Orders Placed by You as a Buyer
         </h2>
-
-        {notice.error && (
-          <p
-            role="alert"
-            className="mt-4 rounded-xl bg-[#FEE2E2] px-4 py-3 text-[13.5px] font-medium text-[#B91C1C]"
-          >
-            {notice.error}
-          </p>
-        )}
-        {notice.success && (
-          <p className="mt-4 rounded-xl bg-[#DCFCE7] px-4 py-3 text-[13.5px] font-medium text-[#15803D]">
-            {notice.success}
-          </p>
-        )}
 
         <DataTable
           columns={columns}
