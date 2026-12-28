@@ -45,6 +45,18 @@ export type Order = {
   isReviewed?: boolean;
 };
 
+export type OrderDetails = Order & {
+  listingSnapshot: { title: string; image: string };
+  shippingAddress: string;
+  phone: string;
+  paidAt?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
+  cancelledAt?: string;
+  refundedAt?: string;
+  seller: { name: string; isVerified: boolean; email: string; phone: string };
+};
+
 export type SellerOverview = {
   activeListings: number;
   pendingListings: number;

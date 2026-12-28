@@ -40,7 +40,11 @@ const LoginPage = () => {
       toast.success(`Welcome back, ${data.user.name}`, {
         description: "You are now logged in.",
       });
-      router.push("/");
+      // Back to the page that asked for the login. Other websites are ignored.
+      const target = new URLSearchParams(window.location.search).get(
+        "callbackUrl"
+      );
+      router.push(target && /^\/(?![/\\])/.test(target) ? target : "/");
       router.refresh();
     } catch (err) {
       const message =

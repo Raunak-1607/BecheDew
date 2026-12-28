@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { UserRound } from "lucide-react";
 import { BuyerSidebar } from "@/components/buyer-sidebar";
 import {
@@ -25,8 +26,23 @@ export default function BuyerDashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { data: session } = authClient.useSession();
-  const title = buyerPageTitles[pathname] || "Buyer Dashboard";
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const isSignedOut = !isPending && !session?.user;
+  const title =
+    buyerPageTitles[pathname] ||
+    (pathname.startsWith("/dashboard/user/orders/")
+      ? "Order Details"
+      : "Buyer Dashboard");
+
+  // Redirect only after the session has loaded, so a refresh stays put.
+  useEffect(() => {
+    if (isSignedOut) {
+      router.replace(`/login?callbackUrl=${encodeURIComponent(pathname)}`);
+    }
+  }, [isSignedOut, pathname, router]);
+
+  if (isSignedOut) return null;
 
   return (
     <SidebarProvider className="min-h-screen w-full bg-[#F8FAFC]">

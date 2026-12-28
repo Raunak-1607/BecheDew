@@ -1,7 +1,7 @@
 import { getTokenByClient } from "@/lib/GetTokenClient";
 import type { ActionResult } from "@/types/api";
 import type { AdminOrder } from "@/types/admin";
-import type { Order } from "@/types/seller";
+import type { Order, OrderDetails } from "@/types/seller";
 
 const getBaseUrl = () => {
   return (
@@ -22,6 +22,24 @@ export const getMyOrders = async (
     return result.data;
   } catch {
     return null;
+  }
+};
+
+// null = no such order for this person, undefined = the request failed.
+export const getOrder = async (
+  id: string, token: string | null
+): Promise<OrderDetails | null | undefined> => {
+  try {
+    const res = await fetch(`${getBaseUrl()}/orders/${id}`, {
+      cache: "no-store",
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) return undefined;
+    const result = await res.json();
+    return result.data;
+  } catch {
+    return undefined;
   }
 };
 

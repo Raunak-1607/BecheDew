@@ -1,73 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
-import { toast } from "@heroui/react";
-import { ConfirmDialog } from "@/components/seller/confirm-dialog";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { OrderActions } from "@/components/orders/order-actions";
 import { DataTable, type Column } from "@/components/seller/data-table";
 import { capitalize, formatPrice } from "@/lib/format";
-import type { Order } from "@/types/seller";
 import { LOAD_ERROR } from "@/lib/messages";
-import { useRouter } from "next/navigation";
-import { cancelOrder } from "@/lib/actions/orders";
-import { startCheckout } from "@/lib/actions/payments";
-import { createReview } from "@/lib/actions/reviews";
-import type { ActionResult } from "@/types/api";
-
-const linkButton =
-  "cursor-pointer text-[13px] font-semibold whitespace-nowrap text-[#0D7A6F] hover:underline";
+import type { Order } from "@/types/seller";
 
 export const PurchasesTable = ({ orders }: { orders: Order[] | null }) => {
-  const router = useRouter();
-  const [reviewTarget, setReviewTarget] = useState<Order | null>(null);
-  const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
-  const [isBusy, setIsBusy] = useState(false);
-
-  const run = async (
-    action: () => Promise<ActionResult>,
-    success?: string
-  ) => {
-    setIsBusy(true);
-    const res = await action();
-    setIsBusy(false);
-    if (!res.ok) {
-      toast.danger("Something went wrong", {
-        description: res.message || "Please try again.",
-      });
-      return false;
-    }
-    if (success) toast.success(success);
-    router.refresh();
-    return true;
-  };
-
-  const handlePay = (order: Order) =>
-    run(async () => {
-      const res = await startCheckout(order._id);
-      if (res.ok && res.data) window.location.assign(res.data.url);
-      return res;
-    });
-
-  const handleCancel = async () => {
-    if (!cancelTarget) return;
-    await run(() => cancelOrder(cancelTarget._id), "Order cancelled");
-    setCancelTarget(null);
-  };
-
-  const handleReview = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!reviewTarget) return;
-    const formData = new FormData(e.currentTarget);
-    const saved = await run(
-      () =>
-        createReview({
-          orderId: reviewTarget._id,
-          rating: Number(formData.get("rating")),
-          comment: String(formData.get("comment") || "").trim(),
-        }),
-      "Review submitted"
-    );
-    if (saved) setReviewTarget(null);
-  };
+  // Buyers and sellers see this table under different addresses.
+  const pathname = usePathname();
 
   const columns: Column<Order>[] = [
     { header: "Order ID", cell: (order) => `#${order.orderCode}` },
@@ -79,123 +22,31 @@ export const PurchasesTable = ({ orders }: { orders: Order[] | null }) => {
     {
       header: "Action",
       align: "right",
-      cell: (order) => {
-        if (order.status === "pending" && order.paymentStatus !== "paid") {
-          return (
-            <div className="flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={isBusy}
-                onClick={() => handlePay(order)}
-                className={linkButton}
-              >
-                Pay Now
-              </button>
-              <button
-                type="button"
-                onClick={() => setCancelTarget(order)}
-                className="cursor-pointer text-[13px] font-semibold text-[#B91C1C] hover:underline"
-              >
-                Cancel
-              </button>
-            </div>
-          );
-        }
-        if (order.status === "delivered" && order.isReviewed) {
-          return <span className="text-[#15803D]">Reviewed</span>;
-        }
-        if (order.status === "delivered") {
-          return (
-            <button
-              type="button"
-              onClick={() => setReviewTarget(order)}
-              className={linkButton}
-            >
-              Leave Review
-            </button>
-          );
-        }
-        return <span className="text-[#94A3B8]">—</span>;
-      },
+      cell: (order) => (
+        <div className="flex items-center justify-end gap-3">
+          <OrderActions order={order} />
+          <Link
+            href={`${pathname}/${order._id}`}
+            className="text-[13px] font-semibold whitespace-nowrap text-[#0F172A] hover:underline"
+          >
+            View Details
+          </Link>
+        </div>
+      ),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
-        <h2 className="text-[17px] font-bold text-[#0F172A]">
-          Orders Placed by You as a Buyer
-        </h2>
+    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-6">
+      <h2 className="text-[17px] font-bold text-[#0F172A]">
+        Orders Placed by You as a Buyer
+      </h2>
 
-        <DataTable
-          columns={columns}
-          rows={orders ?? []}
-          error={orders ? null : LOAD_ERROR}
-          emptyMessage="You have not bought anything yet."
-        />
-      </div>
-
-      {reviewTarget && (
-        <form
-          key={reviewTarget._id}
-          onSubmit={handleReview}
-          className="max-w-3xl space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs"
-        >
-          <h2 className="text-[16px] font-bold text-[#0F172A]">
-            Review: {reviewTarget.listingSnapshot.title}
-          </h2>
-          <label className="block text-[13.5px] font-semibold text-[#0F172A]">
-            Rating
-            <select
-              name="rating"
-              defaultValue="5"
-              className="mt-1.5 block h-11 w-32 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-[14px]"
-            >
-              {[5, 4, 3, 2, 1].map((value) => (
-                <option key={value} value={value}>
-                  {value} / 5
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-[13.5px] font-semibold text-[#0F172A]">
-            Comment
-            <textarea
-              name="comment"
-              rows={3}
-              required
-              minLength={5}
-              maxLength={1000}
-              className="mt-1.5 block w-full resize-none rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-[14px] font-normal focus:border-[#0D7A6F] focus:outline-none"
-            />
-          </label>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={isBusy}
-              className="inline-flex h-10 cursor-pointer items-center rounded-[10px] bg-[#0D7A6F] px-5 text-[13.5px] font-semibold text-white hover:bg-[#095C54] disabled:opacity-70"
-            >
-              Submit Review
-            </button>
-            <button
-              type="button"
-              onClick={() => setReviewTarget(null)}
-              className="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-[#CBD5E1] bg-white px-5 text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F1F5F9]"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-
-      <ConfirmDialog
-        open={cancelTarget !== null}
-        title="Cancel this order?"
-        description="The item will be released for other buyers."
-        confirmLabel="Cancel Order"
-        isBusy={isBusy}
-        onConfirm={handleCancel}
-        onClose={() => setCancelTarget(null)}
+      <DataTable
+        columns={columns}
+        rows={orders ?? []}
+        error={orders ? null : LOAD_ERROR}
+        emptyMessage="You have not bought anything yet."
       />
     </div>
   );

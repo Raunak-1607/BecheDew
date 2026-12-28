@@ -29,7 +29,7 @@ const columns: Column<Order>[] = [
     align: "right",
     cell: (order) => (
       <Link
-        href="/dashboard/user/orders"
+        href={`/dashboard/user/orders/${order._id}`}
         className="text-[13px] font-semibold whitespace-nowrap text-[#0D7A6F] hover:underline"
       >
         {nextStep(order)}

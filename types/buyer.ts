@@ -21,6 +21,15 @@ export type BuyerOverview = {
   recentReviews: { _id: string; rating: number; comment: string }[];
 };
 
+export type UserProfile = {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  address?: string;
+  profileImage?: string;
+};
+
 export type WishlistItem = {
   _id: string;
   title: string;

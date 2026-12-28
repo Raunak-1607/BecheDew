@@ -1,6 +1,7 @@
 import { getTokenByClient } from "@/lib/GetTokenClient";
 import type { ActionResult } from "@/types/api";
 import type { AdminSeller, AdminUser } from "@/types/admin";
+import type { UserProfile } from "@/types/buyer";
 
 export type SellerApplication = {
   status: "pending" | "approved" | "rejected";
@@ -13,6 +14,43 @@ const getBaseUrl = () => {
   return (
     process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:5000/api/v1"
   );
+};
+
+export const getUser = async (
+  id: string, token: string | null
+): Promise<UserProfile | null> => {
+  try {
+    const res = await fetch(`${getBaseUrl()}/users/${id}`, {
+      cache: "no-store",
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) return null;
+    const result = await res.json();
+    return result.data;
+  } catch {
+    return null;
+  }
+};
+
+export const updateUser = async (
+  id: string,
+  profile: { name: string; phone: string; address: string; profileImage: string }
+): Promise<ActionResult<UserProfile>> => {
+  const token = await getTokenByClient();
+  try {
+    const res = await fetch(`${getBaseUrl()}/users/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(profile),
+    });
+    const result = await res.json().catch(() => ({}));
+    return { ...result, ok: res.ok };
+  } catch {
+    return { ok: false, message: "Could not reach the server." };
+  }
 };
 
 export const getAdminUsers = async (

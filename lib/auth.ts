@@ -71,6 +71,8 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET as string,
   emailAndPassword: {
     enabled: true,
+    // Same minimum as the register form. BetterAuth uses 8 by default.
+    minPasswordLength: 6,
   },
   user: {
     modelName: "users",

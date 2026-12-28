@@ -33,7 +33,11 @@ export default function SellerDashboardLayout({
   const user = session?.user;
   const title =
     sellerPageTitles[pathname] ||
-    (pathname.endsWith("/edit") ? "Edit Listing" : "Seller Dashboard");
+    (pathname.startsWith("/dashboard/seller/purchases/")
+      ? "Order Details"
+      : pathname.endsWith("/edit")
+        ? "Edit Listing"
+        : "Seller Dashboard");
 
   // Redirect only after the session has loaded, so a refresh stays put.
   useEffect(() => {
