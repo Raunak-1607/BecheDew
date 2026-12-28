@@ -34,33 +34,33 @@ type MenuItem = { label: string; href: string; icon: LucideIcon };
 const sellerMenus: MenuItem[] = [
   {
     label: "Dashboard Overview",
-    href: "/dashboard/Seller",
+    href: "/dashboard/seller",
     icon: LayoutDashboard,
   },
-  { label: "My Listings", href: "/dashboard/Seller/listings", icon: List },
+  { label: "My Listings", href: "/dashboard/seller/listings", icon: List },
   {
     label: "Create Listing",
-    href: "/dashboard/Seller/listings/create",
+    href: "/dashboard/seller/listings/create",
     icon: PlusCircle,
   },
-  { label: "My Sales", href: "/dashboard/Seller/sales", icon: Package },
+  { label: "My Sales", href: "/dashboard/seller/sales", icon: Package },
   {
     label: "My Purchases",
-    href: "/dashboard/Seller/purchases",
+    href: "/dashboard/seller/purchases",
     icon: ShoppingBag,
   },
-  { label: "Wishlist", href: "/dashboard/Seller/wishlist", icon: Heart },
+  { label: "Wishlist", href: "/dashboard/seller/wishlist", icon: Heart },
   {
     label: "Business Profile",
-    href: "/dashboard/Seller/profile",
+    href: "/dashboard/seller/profile",
     icon: Store,
   },
 ];
 
-const createPath = "/dashboard/Seller/listings/create";
+const createPath = "/dashboard/seller/listings/create";
 
 const isMenuActive = (pathname: string, href: string) => {
-  if (href === "/dashboard/Seller" || href === createPath) {
+  if (href === "/dashboard/seller" || href === createPath) {
     return pathname === href;
   }
   if (pathname === createPath) return false;

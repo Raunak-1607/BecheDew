@@ -33,18 +33,18 @@ import { authClient } from "@/lib/auth-client";
 type MenuItem = { label: string; href: string; icon: LucideIcon };
 
 const adminMenus: MenuItem[] = [
-  { label: "Dashboard Overview", href: "/dashboard/Admin", icon: LayoutDashboard },
-  { label: "Manage Users", href: "/dashboard/Admin/users", icon: Users },
-  { label: "Manage Sellers", href: "/dashboard/Admin/sellers", icon: Store },
-  { label: "Manage Listings", href: "/dashboard/Admin/listings", icon: List },
-  { label: "Manage Categories", href: "/dashboard/Admin/categories", icon: FolderTree },
-  { label: "Manage Orders", href: "/dashboard/Admin/orders", icon: Package },
-  { label: "Transactions", href: "/dashboard/Admin/transactions", icon: CreditCard },
-  { label: "Manage Reviews", href: "/dashboard/Admin/reviews", icon: Star },
+  { label: "Dashboard Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+  { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
+  { label: "Manage Sellers", href: "/dashboard/admin/sellers", icon: Store },
+  { label: "Manage Listings", href: "/dashboard/admin/listings", icon: List },
+  { label: "Manage Categories", href: "/dashboard/admin/categories", icon: FolderTree },
+  { label: "Manage Orders", href: "/dashboard/admin/orders", icon: Package },
+  { label: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
+  { label: "Manage Reviews", href: "/dashboard/admin/reviews", icon: Star },
 ];
 
 const isMenuActive = (pathname: string, href: string) =>
-  href === "/dashboard/Admin"
+  href === "/dashboard/admin"
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
 

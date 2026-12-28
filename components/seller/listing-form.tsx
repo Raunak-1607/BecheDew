@@ -86,7 +86,7 @@ export const ListingForm = ({
       ? await updateListing(listing._id, input)
       : await createListing(input);
     if (res.ok) {
-      router.push("/dashboard/Seller/listings");
+      router.push("/dashboard/seller/listings");
       router.refresh();
     } else {
       setErrorMessage(res.message || "Could not save the listing.");

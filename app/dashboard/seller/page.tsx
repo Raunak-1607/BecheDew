@@ -67,7 +67,7 @@ const SellerDashboardPage = async () => {
             My Sales &amp; Fulfillment
           </h2>
           <Link
-            href="/dashboard/Seller/sales"
+            href="/dashboard/seller/sales"
             className="text-[13px] font-semibold text-[#0D7A6F] hover:text-[#095C54] hover:underline"
           >
             View all sales →
@@ -86,7 +86,7 @@ const SellerDashboardPage = async () => {
           </p>
         </div>
         <Link
-          href="/dashboard/Seller/listings/create"
+          href="/dashboard/seller/listings/create"
           className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[10px] bg-[#0D7A6F] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#095C54]"
         >
           <PlusCircle className="size-4" aria-hidden="true" />

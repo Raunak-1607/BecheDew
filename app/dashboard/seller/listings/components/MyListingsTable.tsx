@@ -64,7 +64,7 @@ const MyListingsTable = ({
       cell: (listing) =>
         listing.status === "sold" ? (
           <Link
-            href="/dashboard/Seller/sales"
+            href="/dashboard/seller/sales"
             className="text-[13px] font-semibold whitespace-nowrap text-[#0D7A6F] hover:underline"
           >
             View Order
@@ -72,7 +72,7 @@ const MyListingsTable = ({
         ) : (
           <div className="flex justify-end gap-3">
             <Link
-              href={`/dashboard/Seller/listings/${listing._id}/edit`}
+              href={`/dashboard/seller/listings/${listing._id}/edit`}
               className="text-[13px] font-semibold text-[#0D7A6F] hover:underline"
             >
               Edit
@@ -96,7 +96,7 @@ const MyListingsTable = ({
           All Seller Listings{data ? ` (${listings.length} Total)` : ""}
         </h2>
         <Link
-          href="/dashboard/Seller/listings/create"
+          href="/dashboard/seller/listings/create"
           className="text-[13px] font-semibold text-[#0D7A6F] hover:text-[#095C54] hover:underline"
         >
           Create Listing →

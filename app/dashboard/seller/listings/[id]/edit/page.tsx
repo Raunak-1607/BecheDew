@@ -26,7 +26,7 @@ const EditListingPage = async ({
           {data ? "Listing not found." : LOAD_ERROR}
         </p>
         <Link
-          href="/dashboard/Seller/listings"
+          href="/dashboard/seller/listings"
           className="mt-3 inline-block text-[13.5px] font-semibold text-[#0D7A6F] hover:underline"
         >
           Back to My Listings

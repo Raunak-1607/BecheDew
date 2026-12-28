@@ -29,7 +29,7 @@ const columns: Column<Order>[] = [
     align: "right",
     cell: (order) => (
       <Link
-        href="/dashboard/Buyer/orders"
+        href="/dashboard/user/orders"
         className="text-[13px] font-semibold whitespace-nowrap text-[#0D7A6F] hover:underline"
       >
         {nextStep(order)}
@@ -85,7 +85,7 @@ const BuyerOverviewView = ({ data }: { data: BuyerOverview | null }) => {
             Recent Orders
           </h2>
           <Link
-            href="/dashboard/Buyer/orders"
+            href="/dashboard/user/orders"
             className="text-[13px] font-semibold text-[#0D7A6F] hover:text-[#095C54] hover:underline"
           >
             View all orders →

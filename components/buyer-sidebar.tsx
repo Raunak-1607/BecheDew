@@ -33,20 +33,20 @@ type MenuItem = { label: string; href: string; icon: LucideIcon };
 const buyerMenus: MenuItem[] = [
   {
     label: "Dashboard Overview",
-    href: "/dashboard/Buyer",
+    href: "/dashboard/user",
     icon: LayoutDashboard,
   },
-  { label: "My Orders", href: "/dashboard/Buyer/orders", icon: Package },
-  { label: "Wishlist", href: "/dashboard/Buyer/wishlist", icon: Heart },
-  { label: "My Reviews", href: "/dashboard/Buyer/reviews", icon: Star },
+  { label: "My Orders", href: "/dashboard/user/orders", icon: Package },
+  { label: "Wishlist", href: "/dashboard/user/wishlist", icon: Heart },
+  { label: "My Reviews", href: "/dashboard/user/reviews", icon: Star },
   {
     label: "Become a Seller",
-    href: "/dashboard/Buyer/become-seller",
+    href: "/dashboard/user/become-seller",
     icon: Store,
   },
   {
     label: "Profile Settings",
-    href: "/dashboard/Buyer/profile",
+    href: "/dashboard/user/profile",
     icon: UserPen,
   },
 ];
@@ -109,7 +109,7 @@ export function BuyerSidebar() {
             <SidebarMenu className="gap-1.5">
               {buyerMenus.map((item) => {
                 const isActive =
-                  item.href === "/dashboard/Buyer"
+                  item.href === "/dashboard/user"
                     ? pathname === item.href
                     : pathname === item.href ||
                       pathname.startsWith(`${item.href}/`);

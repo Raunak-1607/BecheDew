@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2, UserRound } from "lucide-react";
-import { SellerSidebar } from "@/components/seller-sidebar";
-import { SellerUnauthorized } from "@/components/seller/seller-status";
+import { AdminSidebar } from "@/components/admin-sidebar";
 import {
   SidebarInset,
   SidebarProvider,
@@ -12,17 +12,18 @@ import {
 } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
 
-const sellerPageTitles: Record<string, string> = {
-  "/dashboard/Seller": "Seller Dashboard",
-  "/dashboard/Seller/listings": "My Listings",
-  "/dashboard/Seller/listings/create": "Create Listing",
-  "/dashboard/Seller/sales": "My Sales",
-  "/dashboard/Seller/purchases": "My Purchases",
-  "/dashboard/Seller/wishlist": "Wishlist",
-  "/dashboard/Seller/profile": "Business Profile",
+const adminPageTitles: Record<string, string> = {
+  "/dashboard/admin": "Admin Dashboard",
+  "/dashboard/admin/users": "Manage Users",
+  "/dashboard/admin/sellers": "Manage Sellers",
+  "/dashboard/admin/listings": "Manage Listings",
+  "/dashboard/admin/categories": "Manage Categories",
+  "/dashboard/admin/orders": "Manage Orders",
+  "/dashboard/admin/transactions": "Transactions",
+  "/dashboard/admin/reviews": "Manage Reviews",
 };
 
-export default function SellerDashboardLayout({
+export default function AdminDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -31,9 +32,7 @@ export default function SellerDashboardLayout({
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
-  const title =
-    sellerPageTitles[pathname] ||
-    (pathname.endsWith("/edit") ? "Edit Listing" : "Seller Dashboard");
+  const title = adminPageTitles[pathname] || "Admin Dashboard";
 
   // Redirect only after the session has loaded, so a refresh stays put.
   useEffect(() => {
@@ -42,18 +41,11 @@ export default function SellerDashboardLayout({
     }
   }, [isPending, user, pathname, router]);
 
-  // Sellers who are not approved yet follow their application instead.
-  const isWaiting =
-    user?.role === "seller" && user.sellerStatus !== "approved";
-  useEffect(() => {
-    if (isWaiting) router.replace("/seller-status");
-  }, [isWaiting, router]);
-
-  if (isPending || !user || isWaiting) {
+  if (isPending || !user) {
     return (
       <div
         role="status"
-        aria-label="Loading seller dashboard"
+        aria-label="Loading admin dashboard"
         className="flex min-h-screen items-center justify-center"
       >
         <Loader2 className="size-6 animate-spin text-[#0D7A6F]" />
@@ -61,13 +53,29 @@ export default function SellerDashboardLayout({
     );
   }
 
-  if (user.role !== "seller") {
-    return <SellerUnauthorized />;
+  // Screen only. The API checks the admin role on every request.
+  if (user.role !== "admin") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F8FAFC] px-4 text-center">
+        <h1 className="text-[22px] font-extrabold text-[#0F172A]">
+          Unauthorized
+        </h1>
+        <p className="text-[14px] text-[#64748B]">
+          Only platform admins can open this dashboard.
+        </p>
+        <Link
+          href="/"
+          className="text-[13.5px] font-semibold text-[#0D7A6F] hover:underline"
+        >
+          Back to Marketplace
+        </Link>
+      </div>
+    );
   }
 
   return (
     <SidebarProvider className="min-h-screen w-full bg-[#F8FAFC]">
-      <SellerSidebar />
+      <AdminSidebar />
       <SidebarInset className="flex min-w-0 flex-1 flex-col bg-[#F8FAFC]">
         {/* Top Header */}
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white px-4 sm:px-6 lg:px-8">
@@ -85,7 +93,7 @@ export default function SellerDashboardLayout({
             </span>
             <span className="hidden text-[#94A3B8] sm:inline">•</span>
             <span className="hidden text-[#475569] sm:inline">
-              APPROVED SELLER
+              PLATFORM ADMIN
             </span>
           </div>
         </header>

@@ -168,7 +168,7 @@ const BecomeSellerView = ({
     if (isPending) return;
     if (!user) router.replace("/login?callbackUrl=/become-seller");
     else if (!isSeller) router.replace("/dashboard");
-    else if (isApproved) router.replace("/dashboard/Seller");
+    else if (isApproved) router.replace("/dashboard/seller");
   }, [isPending, user, isSeller, isApproved, router]);
 
   return (

@@ -55,7 +55,7 @@ const ApplicationStatus = ({
   const openDashboard = async () => {
     setIsOpening(true);
     await authClient.getSession({ query: { disableCookieCache: true } });
-    window.location.assign("/dashboard/Seller");
+    window.location.assign("/dashboard/seller");
   };
 
   const checkButton = (

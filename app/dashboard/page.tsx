@@ -6,9 +6,9 @@ import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 const dashboardPath = {
-  user: "/dashboard/Buyer",
-  seller: "/dashboard/Seller",
-  admin: "/dashboard/Admin",
+  user: "/dashboard/user",
+  seller: "/dashboard/seller",
+  admin: "/dashboard/admin",
 };
 
 export default function DashboardPage() {

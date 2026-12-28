@@ -11,12 +11,12 @@ import {
 import { authClient } from "@/lib/auth-client";
 
 const buyerPageTitles: Record<string, string> = {
-  "/dashboard/Buyer": "Dashboard Overview",
-  "/dashboard/Buyer/orders": "My Orders",
-  "/dashboard/Buyer/wishlist": "Wishlist",
-  "/dashboard/Buyer/reviews": "My Reviews",
-  "/dashboard/Buyer/become-seller": "Become a Seller",
-  "/dashboard/Buyer/profile": "Profile Settings",
+  "/dashboard/user": "Dashboard Overview",
+  "/dashboard/user/orders": "My Orders",
+  "/dashboard/user/wishlist": "Wishlist",
+  "/dashboard/user/reviews": "My Reviews",
+  "/dashboard/user/become-seller": "Become a Seller",
+  "/dashboard/user/profile": "Profile Settings",
 };
 
 export default function BuyerDashboardLayout({

@@ -35,7 +35,7 @@ const queueColumns: Column<AdminSeller>[] = [
     align: "right",
     cell: () => (
       <Link
-        href="/dashboard/Admin/sellers"
+        href="/dashboard/admin/sellers"
         className="text-[13px] font-semibold text-[#0D7A6F] hover:underline"
       >
         Review

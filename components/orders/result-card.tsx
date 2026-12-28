@@ -20,8 +20,8 @@ export const ResultCard = ({ title, children }: ResultCardProps) => {
           <Link
             href={
               isSeller
-                ? "/dashboard/Seller/purchases"
-                : "/dashboard/Buyer/orders"
+                ? "/dashboard/seller/purchases"
+                : "/dashboard/user/orders"
             }
             className="hover:underline"
           >
